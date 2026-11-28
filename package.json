@@ -1,0 +1,10 @@
+{
+  "name": "seven-speed-3d-viewer",
+  "version": "1.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Visualizador 3D da Seven Speed BA com comparação de vistas com restauração de câmera, renderização aprimorada, carregamento institucional e tracking por MediaPipe Tasks Vision.",
+  "scripts": {
+    "start": "python server.py"
+  }
+}

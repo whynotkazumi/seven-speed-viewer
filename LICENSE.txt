@@ -1,0 +1,48 @@
+MIT License
+
+Copyright (c) 2026 Mauro Reis Filho (whynotkazumi)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the original software source code covered by this license (the "Software"),
+to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+SCOPE AND EXCLUDED MATERIALS
+
+This MIT License applies only to the original source code and documentation
+created by Mauro Reis Filho (whynotkazumi) and identified as part of this
+project, unless a file or component contains a separate license or notice.
+
+The following materials are NOT granted under this MIT License and remain
+subject to the rights and permissions of their respective owners:
+
+- The SEVEN SPEED / SEVEN SPEED BA name, logos, visual identity, trademarks,
+  team materials and other brand assets.
+- The vehicle 3D model (including assets/seven-speed-car.glb), its textures,
+  and media derived from or depicting that model, including rendered videos
+  and preview images.
+- Photographs, artwork, fonts, icons, libraries, frameworks, models and other
+  third-party materials, whether included in the project or loaded externally.
+
+No ownership of, endorsement by, or permission to use the excluded names,
+marks or materials is granted by this license. Their use, reproduction,
+modification or redistribution requires authorization from the relevant
+rights holder or compliance with the separate license applicable to them.
+
+Third-party software and dependencies retain their own licenses. Where a
+third-party license applies, that license takes precedence for the relevant
+component.

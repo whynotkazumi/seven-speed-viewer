@@ -1,0 +1,102 @@
+# -----------------------------------------------------------------------------
+# SEVEN SPEED — Interactive 3D Viewer
+# Local files, generated output and machine-specific settings
+# -----------------------------------------------------------------------------
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+ENV/
+.python-env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node.js / frontend tooling (dependencies and generated output)
+node_modules/
+.npm/
+.pnpm-store/
+.parcel-cache/
+.vite/
+.next/
+.turbo/
+.eslintcache
+.stylelintcache
+coverage/
+dist/
+build/
+
+# Logs and runtime state
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+*.lock
+
+# Temporary files and local captures
+.cache/
+.tmp/
+tmp/
+temp/
+captures/
+recordings/
+screenshots/
+
+# Generated archives and backups
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.bak
+*.old
+*~
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating systems
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local browser / test artifacts
+.playwright/
+.browser-profile/
+chromium-profile/
+
+# Keep required project assets tracked. In particular, do not ignore
+# assets/*.glb, assets/*.mp4, logos, favicons or other files used by the site.

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF" id="theme-color-meta">
+  <meta name="author" content="Seven Speed BA">
+  <meta name="description" content="Explore o modelo 3D do carro da Seven Speed com controle por mouse, toque e gestos das mãos.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>SEVEN SPEED — Visualizador 3D</title>
+  <link id="theme-favicon" rel="icon" type="image/svg+xml" href="./assets/favicon-light.svg">
+  <link rel="shortcut icon" href="./assets/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./assets/site.webmanifest">
+  <script src="./src/preferences-init.js"></script>
+  <script src="./src/fallback.js"></script>
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="site-loading-screen" id="site-loading-screen" role="status" aria-live="polite">
+    <div class="site-loader-content">
+      <div class="loading-logo-assembly" aria-hidden="true">
+        <img class="loading-logo-image" src="./assets/seven-speed-logo.png" alt="">
+        <img class="loading-fragment fragment-a" src="./assets/seven-speed-logo.png" alt="">
+        <img class="loading-fragment fragment-b" src="./assets/seven-speed-logo.png" alt="">
+        <img class="loading-fragment fragment-c" src="./assets/seven-speed-logo.png" alt="">
+        <img class="loading-fragment fragment-d" src="./assets/seven-speed-logo.png" alt="">
+      </div>
+      <strong data-i18n="siteLoadingTitle">PREPARANDO A EXPERIÊNCIA</strong>
+      <small id="site-loading-detail" data-i18n="siteLoadingDetail">Inicializando o ambiente de visualização…</small>
+      <span class="loading-progress-track"><span id="site-loading-progress"></span></span>
+      <span class="site-loader-caption">SEVEN SPEED · STEM RACING</span>
+    </div>
+  </div>
+  <section class="site-error-screen hidden" id="site-error-screen" role="alertdialog" aria-modal="true" aria-labelledby="site-error-title">
+    <div class="site-error-content">
+      <span class="site-error-index">SEVEN SPEED / SYSTEM NOTICE</span>
+      <div class="site-error-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <strong id="site-error-title" data-i18n="siteErrorTitle">NÃO FOI POSSÍVEL INICIAR A EXPERIÊNCIA.</strong>
+      <p id="site-error-detail" data-i18n="siteErrorDetail">O modelo 3D não pôde ser carregado. Verifique sua conexão e tente novamente.</p>
+      <button class="site-error-retry" id="site-error-retry" type="button" data-i18n="siteErrorRetry">TENTAR NOVAMENTE</button>
+      <span class="site-error-footer">SEVEN SPEED · GO BEYOND THE SPEED</span>
+    </div>
+  </section>
+  <a class="skip-link" href="#inicio" data-i18n="skip">Pular para o conteúdo</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#inicio" aria-label="Seven Speed, início" data-i18n-aria="brandHome">
+        <span class="brand-logo"><img class="brand-logo-image" src="./assets/seven-speed-logo.png" data-logo-light="./assets/seven-speed-logo.png" data-logo-dark="./assets/seven-speed-logo-dark.png" alt="SEVEN SPEED"></span>
+        <span class="brand-caption">
+          <strong>STEM RACING</strong>
+          <small data-i18n="teamDescriptor">PROFESSIONAL TEAM · BAHIA</small>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="Links oficiais" data-i18n-aria="officialLinks">
+        <a href="https://www.instagram.com/sevenspeedba/" target="_blank" rel="noopener noreferrer" data-i18n="instagram">INSTAGRAM</a>
+        <a href="https://www.linkedin.com/company/sevenspeedba" target="_blank" rel="noopener noreferrer">LINKEDIN</a>
+        <a class="nav-cta" href="https://linktr.ee/sevenspeedba" target="_blank" rel="noopener noreferrer"><span data-i18n="goBeyond">GO BEYOND THE SPEED</span> <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="header-tools">
+        <button class="settings-trigger" id="site-settings-toggle" type="button" aria-label="Abrir configurações" aria-haspopup="dialog" aria-controls="site-settings" data-i18n-aria="openSettings" title="Configurações" data-i18n-title="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.5-1.1-1.5-2.6-1.8.7a7.2 7.2 0 0 0-2.6-1.5L14.7 4h-3l-.3 2a7.2 7.2 0 0 0-2.6 1.5L7 6.8 5.5 9.4 7 10.5a7.6 7.6 0 0 0 0 3l-1.5 1.1L7 17.2l1.8-.7a7.2 7.2 0 0 0 2.6 1.5l.3 2h3l.3-2a7.2 7.2 0 0 0 2.6-1.5l1.8.7 1.5-2.6-1.5-1.1Z"/></svg>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir links" aria-expanded="false" data-i18n-aria="openLinks">☰</button>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <section class="intro-section" id="intro-section">
+        <div class="eyebrow"><span class="eyebrow-mark"></span> <span data-i18n="teamName">SEVEN SPEED</span> <span class="eyebrow-slash">/</span> <span data-i18n="interactiveExperience">EXPERIÊNCIA INTERATIVA</span></div>
+        <div class="intro-grid">
+          <div>
+            <h1><span class="heading-main" data-i18n="headlineOne">ENGENHARIA</span><br><span data-i18n="headlineTwo">EM MOVIMENTO.</span></h1>
+          </div>
+          <div class="intro-copy">
+            <p data-i18n="introCopy">Conheça o projeto da SEVEN sob uma nova perspectiva. Explore o modelo do carro em três dimensões e examine seus detalhes com movimentos naturais.</p>
+            <span class="intro-tag" data-i18n="introTag">MODELO 3D · CONTROLE POR GESTOS</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="experience-section" id="experience-section" aria-label="Visualizador 3D do carro Seven Speed" data-i18n-aria="experienceLabel">
+        <div class="viewer-frame" id="viewer-frame">
+          <div class="viewer-topbar">
+            <div class="viewer-label"><span class="live-dot"></span><span data-i18n="visualization">VISUALIZAÇÃO 3D</span></div>
+            <div class="viewer-topbar-right">
+              <div class="model-status" id="model-status" role="status" aria-live="polite"><span class="status-indicator"></span> <span data-i18n="loadingModel">CARREGANDO MODELO</span></div>
+              <div class="viewer-mode-tools">
+                <button class="viewer-mode-button" id="split-view-toggle" type="button" aria-pressed="false" data-i18n="compareViews">COMPARAR VISTAS</button>
+                <button class="viewer-mode-button hidden" id="split-sync-toggle" type="button" aria-pressed="true" data-i18n="syncViews">SINCRONIZAR</button>
+                <button class="viewer-mode-button hidden" id="compare-switch" type="button" aria-label="Alternar vista" data-i18n="switchView">VISTA B</button>
+              </div>
+            </div>
+          </div>
+          <div id="viewport" class="viewport" tabindex="0" role="region" aria-label="Visualização interativa do modelo 3D" data-i18n-aria="viewportLabel" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Plus Minus 0 Space" aria-describedby="keyboard-help">
+            <p class="visually-hidden" id="keyboard-help" data-i18n="keyboardHelp">Use as setas para girar, + e − para zoom, 0 para centralizar e espaço para alternar a rotação automática.</p>
+            <div class="model-loading" id="model-loading" aria-live="polite">
+              <div class="loading-logo-assembly" aria-hidden="true">
+                <img class="loading-logo-image" src="./assets/seven-speed-logo.png" data-logo-light="./assets/seven-speed-logo.png" data-logo-dark="./assets/seven-speed-logo-dark.png" alt="">
+                <img class="loading-fragment fragment-a" src="./assets/seven-speed-logo.png" data-logo-light="./assets/seven-speed-logo.png" data-logo-dark="./assets/seven-speed-logo-dark.png" alt="">
+                <img class="loading-fragment fragment-b" src="./assets/seven-speed-logo.png" data-logo-light="./assets/seven-speed-logo.png" data-logo-dark="./assets/seven-speed-logo-dark.png" alt="">
+                <img class="loading-fragment fragment-c" src="./assets/seven-speed-logo.png" data-logo-light="./assets/seven-speed-logo.png" data-logo-dark="./assets/seven-speed-logo-dark.png" alt="">
+                <img class="loading-fragment fragment-d" src="./assets/seven-speed-logo.png" data-logo-light="./assets/seven-speed-logo.png" data-logo-dark="./assets/seven-speed-logo-dark.png" alt="">
+              </div>
+              <strong data-i18n="preparingModel">Preparando o modelo</strong>
+              <small id="loading-detail" data-i18n="loadingGeometry">Carregando geometria e materiais…</small>
+              <span class="loading-progress-track"><span id="loading-progress-bar"></span></span>
+            </div>
+            <div class="model-error hidden" id="model-error" role="alert">
+              <strong data-i18n="modelErrorTitle">Não foi possível carregar o modelo 3D.</strong>
+              <span id="model-error-detail" data-i18n="modelErrorDescription">Verifique sua conexão e tente carregar o modelo novamente.</span>
+              <button id="retry-model" class="text-button" type="button" data-i18n="retry">Tentar novamente</button>
+            </div>
+            <div class="compatibility-fallback hidden" id="compatibility-fallback" aria-live="polite">
+              <video id="fallback-video" muted autoplay loop playsinline preload="none" poster="./assets/car-compatibility-poster.jpg">
+                <source src="./assets/car-compatibility-loop.mp4" type="video/mp4">
+              </video>
+              <div class="fallback-caption">
+                <span class="fallback-kicker" data-i18n="compatibilityMode">MODO DE COMPATIBILIDADE</span>
+                <strong data-i18n="compatibilityTitle">Visualização alternativa do veículo</strong>
+                <small data-i18n="compatibilityDescription">O navegador não conseguiu iniciar a visualização 3D interativa. Exibindo uma apresentação em vídeo.</small>
+                <button class="text-button" id="fallback-retry" type="button" data-i18n="retryPage">Tentar novamente</button>
+              </div>
+            </div>
+            <div id="camera-frame" class="camera-frame cam-br cam-normal hidden" aria-label="Pré-visualização da câmera" data-i18n-aria="cameraPreview">
+              <video id="webcam" autoplay muted playsinline></video>
+              <canvas id="hand-debug"></canvas>
+              <span class="camera-live"><i></i> <span data-i18n="tracking">TRACKING</span></span>
+            </div>
+            <div class="viewport-hint" id="viewport-hint"><span data-i18n="dragToRotate">ARRASTE PARA GIRAR</span> <span>·</span> <span data-i18n="scrollToZoom">SCROLL PARA APROXIMAR</span></div>
+            <canvas id="orientation-gizmo" class="orientation-gizmo" width="112" height="96" tabindex="0" role="button" aria-label="Indicador de orientação. Clique em um eixo para alinhar a vista." data-i18n-aria="gizmoHelp"></canvas>
+            <div class="split-divider hidden" id="split-divider" aria-hidden="true"></div>
+            <button class="capture-mode-button" id="capture-mode" type="button" aria-label="Preparar captura" data-i18n="prepareCapture">CAPTURA</button>
+            <button class="capture-now-button hidden" id="capture-now" type="button" data-i18n="captureNow">CAPTURAR</button>
+            <div class="inspection-tools" id="inspection-tools">
+              <button class="inspection-trigger" id="inspection-toggle" type="button" aria-expanded="false" aria-controls="inspection-panel" data-i18n="inspect">INSPECIONAR</button>
+              <section class="inspection-panel hidden" id="inspection-panel" aria-label="Ferramentas de inspeção" data-i18n-aria="inspectionTools">
+                <div class="inspection-panel-heading"><strong data-i18n="inspectionToolsTitle">FERRAMENTAS DE INSPEÇÃO</strong><button type="button" id="inspection-close" class="inspection-close" aria-label="Fechar painel" data-i18n-aria="closeInspection">×</button></div>
+                <div class="inspection-section">
+                  <div class="inspection-section-title"><span data-i18n="sectionPlane">PLANO DE CORTE</span><label class="inspection-switch"><input id="clip-enabled" type="checkbox"><span></span></label></div>
+                  <div class="inspection-control-row"><label for="clip-axis" data-i18n="cutAxis">Eixo</label><select id="clip-axis" disabled><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></div>
+                  <label class="inspection-range-label" for="clip-position"><span data-i18n="cutPosition">Posição do corte</span><output id="clip-position-value">0%</output></label>
+                  <input id="clip-position" class="inspection-range" type="range" min="-50" max="50" value="0" step="1" disabled>
+                  <button class="inspection-text-action" id="clip-reset" type="button" data-i18n="resetCut">REMOVER CORTE</button>
+                </div>
+                <div class="inspection-section">
+                  <div class="inspection-section-title"><span data-i18n="isolatePart">ISOLAR UMA PEÇA</span></div>
+                  <p class="inspection-note" data-i18n="selectPartHint">Escolha uma peça na lista ou ative a seleção e clique diretamente no modelo.</p>
+                  <select id="part-picker" class="inspection-part-picker"><option value="" data-i18n="selectPart">Selecionar peça…</option></select>
+                  <button class="inspection-select-mode" id="select-part-mode" type="button" aria-pressed="false" data-i18n="pickOnModel">SELECIONAR NO MODELO</button>
+                  <div id="selected-part-label" class="selected-part-label" data-i18n="noPartSelected">Nenhuma peça selecionada</div>
+                  <div class="inspection-actions"><button id="isolate-part" type="button" disabled data-i18n="isolateSelected">ISOLAR SELECIONADA</button><button id="restore-parts" type="button" disabled data-i18n="showAllParts">MOSTRAR TODAS</button></div>
+                </div>
+              </section>
+            </div>
+            <div class="fullscreen-escape-hint" id="fullscreen-escape-hint" role="button" tabindex="0" aria-label="Sair da tela cheia" data-i18n="escToExit" data-i18n-aria="escToExit">ESC PARA SAIR</div>
+          </div>
+          <div class="viewer-bottombar">
+            <div class="model-reference"><span>SEVEN SPEED</span><small data-i18n="modelReference">CARRO DE COMPETIÇÃO · MODELO DIGITAL</small></div>
+            <div class="stage-actions" aria-label="Controles de câmera do modelo" data-i18n-aria="modelControls">
+              <button id="zoom-out" class="icon-button" type="button" aria-label="Afastar modelo" title="Afastar" data-i18n-aria="zoomOut" data-i18n-title="zoomOut">−</button>
+              <button id="zoom-in" class="icon-button" type="button" aria-label="Aproximar modelo" title="Aproximar" data-i18n-aria="zoomIn" data-i18n-title="zoomIn">+</button>
+              <span class="action-divider"></span>
+              <button id="reset-view" class="utility-button" type="button" data-i18n="reposition">REPOSICIONAR</button>
+              <button id="reload-model" class="utility-button" type="button" data-i18n="reloadModel">RECARREGAR MODELO</button>
+              <button id="fullscreen" class="utility-button" type="button" aria-label="Tela cheia com controles" data-i18n="fullscreenAll">TELA CHEIA</button>
+              <button id="fullscreen-view" class="utility-button" type="button" aria-label="Tela cheia somente com o modelo" data-i18n="fullscreenModel">APENAS MODELO</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-rail">
+          <div class="rail-heading">
+            <span class="section-index" data-i18n="controlsIndex">01 / CONTROLES</span>
+            <h2 data-i18n="exploreCar">Explore o carro.</h2>
+            <p data-i18n="controlsDescription">Escolha como interagir com o modelo. Os controles manuais e por gestos podem ser usados em conjunto.</p>
+          </div>
+
+          <div class="primary-actions">
+            <button id="camera-toggle" class="camera-button" type="button"><span class="camera-button-icon" aria-hidden="true"></span><span id="camera-button-label" data-i18n="activateCamera">ATIVAR CÂMERA</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+            <div class="secondary-actions">
+              <button id="spin-toggle" class="secondary-button spin-toggle" type="button" aria-pressed="false"><span class="spin-icon" aria-hidden="true">↻</span> <span data-i18n="autoRotation">ROTAÇÃO AUTOMÁTICA</span><span class="spin-state" id="spin-state">OFF</span></button>
+              <button id="rail-reset" class="secondary-button" type="button"><span aria-hidden="true">⟲</span> <span data-i18n="centerView">CENTRALIZAR VISTA</span></button>
+            </div>
+          </div>
+
+          <div class="tracking-panel">
+            <div class="panel-line-heading"><span data-i18n="handTracking">RASTREAMENTO DAS MÃOS</span><span class="tracking-state" id="tracking-state" role="status" aria-live="polite" data-i18n="inactive">INATIVO</span></div>
+            <div class="tracking-main" id="tracking">
+              <span class="tracking-icon" aria-hidden="true">◎</span>
+              <div><strong id="tracking-title" data-i18n="cameraOff">Câmera desligada</strong><small id="tracking-subtitle" data-i18n="activateToBegin">Ative a câmera para começar.</small></div>
+            </div>
+            <div class="metrics-grid">
+              <div><small data-i18n="gesture">GESTO</small><strong id="gesture">—</strong></div>
+              <div><small data-i18n="confidence">CONFIANÇA</small><strong id="confidence">—</strong></div>
+              <div><small data-i18n="detection">DETECÇÃO</small><strong id="handfps">—</strong></div>
+            </div>
+          </div>
+
+          <div class="camera-settings">
+            <div class="panel-line-heading"><span data-i18n="cameraSettings">CONFIGURAÇÃO DA CÂMERA</span><span class="settings-lock" id="camera-settings-state" data-i18n="waiting">AGUARDANDO</span></div>
+            <div class="setting-row">
+              <label for="camera-size" data-i18n="previewSize">Tamanho da prévia</label>
+              <select id="camera-size">
+                <option value="small" data-i18n="compact">Compacto</option>
+                <option value="normal" selected data-i18n="normal">Normal</option>
+                <option value="large" data-i18n="enlarged">Ampliado</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="camera-position" data-i18n="previewPosition">Posição da prévia</label>
+              <select id="camera-position">
+                <option value="tr" data-i18n="topRight">Superior direita</option>
+                <option value="tl" data-i18n="topLeft">Superior esquerda</option>
+                <option value="br" selected data-i18n="bottomRight">Inferior direita</option>
+                <option value="bl" data-i18n="bottomLeft">Inferior esquerda</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="camera-device" data-i18n="cameraDevice">Dispositivo de câmera</label>
+              <select id="camera-device"><option value="" data-i18n="cameraDefault">Câmera padrão</option></select>
+            </div>
+            <div class="setting-row">
+              <label for="camera-resolution" data-i18n="cameraResolution">Resolução</label>
+              <select id="camera-resolution">
+                <option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option>
+              </select>
+            </div>
+            <label class="check-setting camera-mirror-setting"><input type="checkbox" id="camera-mirror" checked><span data-i18n="mirrorCamera">Espelhar prévia da câmera</span></label>
+            <label class="check-setting camera-mirror-setting"><input type="checkbox" id="camera-preview-visible" checked><span data-i18n="showCameraPreview">Exibir prévia da câmera</span></label>
+          </div>
+
+          <div class="cinematic-panel">
+            <div class="panel-line-heading"><span data-i18n="cinematicTitle">CINEMÁTICA</span><span class="cinematic-count" id="cinematic-count">0 / 12</span></div>
+            <p class="cinematic-description" data-i18n="cinematicDescription">Registre ângulos do modelo e reproduza uma sequência contínua em loop.</p>
+            <input id="cinematic-point-name" class="cinematic-name-input" type="text" maxlength="32" autocomplete="off" placeholder="Nome do ponto de observação" data-i18n-placeholder="pointNamePlaceholder" aria-label="Nome do ponto de observação">
+            <div class="cinematic-actions">
+              <button id="cinematic-add" class="secondary-button" type="button" data-i18n="addPoint">ADICIONAR PONTO</button>
+              <button id="cinematic-play" class="secondary-button" type="button" data-i18n="playCinematic">REPRODUZIR</button>
+              <button id="cinematic-clear" class="secondary-button" type="button" data-i18n="clearPoints">LIMPAR</button>
+            </div>
+            <ol id="cinematic-points" class="cinematic-points" aria-live="polite"></ol>
+            <small class="cinematic-state" id="cinematic-state" data-i18n="noCinematicPoints">Nenhum ponto registrado.</small>
+            <small class="cross-tab-notice hidden" id="cross-tab-cinematic-status" role="status" data-i18n="cinematicOtherTab">Uma cinemática está em andamento em outra aba.</small>
+          </div>
+
+          <div class="gesture-guide">
+            <div class="panel-line-heading"><span data-i18n="availableGestures">GESTOS DISPONÍVEIS</span><span data-i18n="twoHands">02 MÃOS</span></div>
+            <div class="gesture-row"><span class="gesture-symbol">✋</span><div><strong data-i18n="openPalm">Palma aberta</strong><small data-i18n="openPalmHint">Gire o modelo e controle a aproximação.</small></div></div>
+            <div class="gesture-row"><span class="gesture-symbol">↔</span><div><strong data-i18n="twoHandsGesture">Duas mãos</strong><small data-i18n="twoHandsHint">Ajuste o zoom e a orientação em conjunto.</small></div></div>
+            <div class="gesture-row"><span class="gesture-symbol">👍</span><div><strong data-i18n="thumb">Polegar</strong><small data-i18n="thumbHint">Centralize novamente a visualização.</small></div></div>
+            <div class="gesture-row"><span class="gesture-symbol">✊</span><div><strong data-i18n="fist">Punho fechado</strong><small data-i18n="fistHint">Ative ou pause a rotação automática.</small></div></div>
+            <div class="gesture-row"><span class="gesture-symbol">✌</span><div><strong data-i18n="peace">V de paz</strong><small data-i18n="peaceHint">Aplique uma aproximação pontual.</small></div></div>
+            <div class="gesture-row"><span class="gesture-symbol">⌁</span><div><strong data-i18n="pinch">Pinça</strong><small data-i18n="pinchHint">Faça uma aproximação gradual.</small></div></div>
+          </div>
+          <p class="camera-note" data-i18n="cameraPrivacy">A imagem da câmera é processada no navegador para reconhecer os gestos. Ela não é enviada a um servidor por esta aplicação.</p>
+        </aside>
+      </section>
+
+      <section class="interaction-notes" id="interaction-notes">
+        <div class="notes-heading">
+          <span class="section-index" data-i18n="interactionIndex">02 / COMO INTERAGIR</span>
+          <h2 data-i18n="engineeringPerspective">Uma visão mais próxima da engenharia.</h2>
+        </div>
+        <div class="interaction-methods">
+          <article><span>01</span><h3 data-i18n="mouseTouch">Mouse ou touch</h3><p data-i18n="mouseTouchDescription">Arraste sobre a área de visualização para girar o carro. Use a roda do mouse ou o gesto de pinça para aproximar e afastar.</p></article>
+          <article><span>02</span><h3 data-i18n="handTrackingTitle">Rastreamento por mãos</h3><p data-i18n="handTrackingDescription">Ative a câmera e mantenha as mãos visíveis. Uma mão controla a rotação; duas mãos permitem ajustar a escala e a orientação.</p></article>
+          <article><span>03</span><h3 data-i18n="freeView">Visualização livre</h3><p data-i18n="freeViewDescription">Use os comandos de centralização e tela cheia para retornar à posição inicial ou concentrar a tela no modelo.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <img class="footer-logo-image" src="./assets/seven-speed-logo.png" data-logo-light="./assets/seven-speed-logo.png" data-logo-dark="./assets/seven-speed-logo-dark.png" alt="SEVEN SPEED">
+          <p>GO BEYOND THE SPEED!</p>
+        </div>
+        <div class="footer-identity">
+          <span>SEVEN SPEED BA</span>
+          <strong>STEM RACING<br>PROFESSIONAL TEAM</strong>
+          <small data-i18n="location">Salvador · Bahia · Brasil</small>
+        </div>
+        <div class="footer-links">
+          <span data-i18n="followSeven">ACOMPANHE A SEVEN</span>
+          <a href="https://www.instagram.com/sevenspeedba/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.linkedin.com/company/sevenspeedba" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="https://linktr.ee/sevenspeedba" target="_blank" rel="noopener noreferrer" data-i18n="allChannels">Todos os canais ↗</a>
+          <a href="./changelog.html" data-i18n="changelog">Histórico de versões</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="current-year">2026</span> SEVEN SPEED BA. <span data-i18n="rights">Todos os direitos reservados.</span></span>
+        <span><span data-i18n="techCredit">Experiência interativa e tecnologia 3D desenvolvidas por</span> <strong data-credit-guard="seven-speed-tech-credit">Mauro Reis Filho · whynotkazumi</strong>.</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="settings-dialog" id="site-settings" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <div><span class="dialog-kicker" data-i18n="sitePreferences">PREFERÊNCIAS DO SITE</span><h2 id="settings-title" data-i18n="settings">Configurações</h2></div>
+      <button class="dialog-close" type="button" data-close-dialog="site-settings" aria-label="Fechar configurações" data-i18n-aria="closeSettings">×</button>
+    </div>
+    <div class="dialog-content">
+      <section class="settings-group">
+        <h3 data-i18n="appearance">Aparência</h3>
+        <div class="setting-row dialog-setting-row"><label for="theme-select" data-i18n="theme">Tema</label><select id="theme-select"><option value="system" data-i18n="systemTheme">Automático (dispositivo)</option><option value="light" data-i18n="lightTheme">Claro</option><option value="dark" data-i18n="darkTheme">Escuro</option></select></div>
+        <div class="setting-row dialog-setting-row"><label for="language-select" data-i18n="language">Idioma</label><select id="language-select"><option value="auto" data-i18n="systemLanguage">Automático (dispositivo)</option><option value="pt-BR">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></div>
+      </section>
+      <section class="settings-group performance-settings">
+        <h3 data-i18n="performance">Performance</h3>
+        <div class="setting-row dialog-setting-row"><label for="performance-mode" data-i18n="performanceProfile">Qualidade de renderização</label><select id="performance-mode"><option value="auto" data-i18n="performanceAuto">Automática (dispositivo)</option><option value="very-low" data-i18n="performanceVeryLow">Muito Baixo</option><option value="low" data-i18n="performanceLow">Baixo</option><option value="standard" data-i18n="performanceStandard">Padrão</option><option value="high" data-i18n="performanceHigh">Alto</option><option value="ultra" data-i18n="performanceUltra">Ultra</option></select></div>
+        <p class="settings-note performance-active" id="performance-active-mode" aria-live="polite" data-i18n="performanceAutoActive">Perfil automático selecionado conforme o dispositivo.</p>
+      </section>
+      <section class="settings-group">
+        <h3 data-i18n="accessibility">Acessibilidade</h3>
+        <label class="check-setting"><input type="checkbox" id="access-large-text"><span data-i18n="largerText">Aumentar tamanho do texto</span></label>
+        <label class="check-setting"><input type="checkbox" id="access-high-contrast"><span data-i18n="highContrast">Contraste reforçado</span></label>
+        <label class="check-setting"><input type="checkbox" id="access-reduced-motion"><span data-i18n="reducedMotion">Reduzir animações e movimentos</span></label>
+        <div class="setting-row dialog-setting-row"><label for="gesture-sensitivity" data-i18n="gestureSensitivity">Sensibilidade dos gestos</label><select id="gesture-sensitivity"><option value="low" data-i18n="sensitivityLow">Baixa</option><option value="normal" data-i18n="sensitivityNormal">Normal</option><option value="high" data-i18n="sensitivityHigh">Alta</option></select></div>
+        <label class="check-setting"><input type="checkbox" id="sound-effects"><span data-i18n="soundEffects">Efeitos sonoros discretos</span></label>
+      </section>
+      <section class="settings-group">
+        <h3 data-i18n="privacy">Privacidade</h3>
+        <p class="settings-note" data-i18n="privacySummary">A câmera é processada localmente. Esta versão não utiliza cookies de analytics ou marketing nem envia dados pessoais para um servidor.</p>
+        <button class="dialog-secondary-action" id="open-cookie-settings" type="button" aria-expanded="false" aria-controls="cookie-preferences-inline" data-i18n="manageCookies">Gerenciar preferências de privacidade</button>
+        <div class="cookie-preferences-inline hidden" id="cookie-preferences-inline">
+          <p class="settings-note" data-i18n="cookieExplanation">Escolha quais categorias opcionais podem ser utilizadas. Os cookies essenciais são necessários para o funcionamento. Atualmente, esta versão não ativa ferramentas de analytics ou marketing.</p>
+          <div class="consent-category"><div><strong data-i18n="essentialCookies">Essenciais</strong><small data-i18n="essentialDescription">Preferências técnicas e funcionamento básico. Sempre ativos.</small></div><input type="checkbox" checked disabled aria-label="Cookies essenciais sempre ativos" data-i18n-aria="essentialCookies"></div>
+          <label class="consent-category"><span><strong data-i18n="analyticsCookies">Analytics</strong><small data-i18n="analyticsDescription">Medição de uso para avaliar desempenho, somente quando uma ferramenta for integrada.</small></span><input type="checkbox" id="consent-analytics"></label>
+          <label class="consent-category"><span><strong data-i18n="marketingCookies">Marketing</strong><small data-i18n="marketingDescription">Conteúdo e campanhas relevantes, somente quando uma ferramenta for integrada.</small></span><input type="checkbox" id="consent-marketing"></label>
+          <div class="inline-consent-actions"><button class="dialog-secondary-action" id="reject-cookies" type="button" data-i18n="rejectOptional">Rejeitar opcionais</button><button class="dialog-primary-action" id="save-cookie-settings" type="button" data-i18n="savePreferences">Salvar preferências</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="dialog-footer"><button class="dialog-primary-action" type="button" data-close-dialog="site-settings" data-i18n="done">Concluído</button></div>
+  </dialog>
+
+
+
+
+
+  <nav class="mobile-section-nav" id="mobile-section-nav" aria-label="Navegação por seções" data-i18n-aria="sectionNavigation">
+    <button type="button" class="mobile-section-dot active" data-section-target="intro-section" aria-label="Introdução" data-i18n-aria="introSection"></button>
+    <button type="button" class="mobile-section-dot" data-section-target="experience-section" aria-label="Visualizador" data-i18n-aria="viewerSection"></button>
+    <button type="button" class="mobile-section-dot" data-section-target="interaction-notes" aria-label="Como interagir" data-i18n-aria="interactionSection"></button>
+  </nav>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <noscript><style>#site-loading-screen{display:none!important}</style><p class="noscript-note">Este visualizador requer JavaScript para renderizar o modelo 3D e interpretar gestos.</p></noscript>
+  <script type="module" src="./src/bootstrap.js"></script>
+  <script nomodule src="./src/legacy-fallback.js"></script>
+</body>
+</html>
