@@ -4,74 +4,188 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
-  <meta name="description" content="Histórico técnico de versões do visualizador 3D da SEVEN SPEED BA.">
+  <meta name="description" content="Histórico de versões do visualizador 3D da SEVEN SPEED BA.">
+  <meta name="build-version" content="1.8.3">
   <title>SEVEN SPEED — Histórico de versões</title>
-  <link rel="icon" href="./assets/favicon-dark.svg" type="image/svg+xml">
-  <style>
-    :root{color-scheme:dark;--red:#FE0002;--bg:#080808;--panel:#111;--line:#292929;--text:#f3f3f3;--muted:#929292}
-    *{box-sizing:border-box}
-    html{scrollbar-width:thin;scrollbar-color:rgba(254,0,2,.8) #141414}
-    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.7 Arial,Helvetica,sans-serif;overflow-x:hidden}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.9%,rgba(255,255,255,.018) 50%,transparent 50.1%),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px);background-size:100% 100%,100% 54px;mask-image:linear-gradient(to bottom,black,transparent 68%)}
-    main{position:relative;width:min(1000px,calc(100% - 40px));margin:0 auto;padding:46px 0 74px}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--line)}
-    .brand{display:flex;align-items:center;gap:19px;min-width:0}.brand img{display:block;width:176px;height:auto;max-height:62px;object-fit:contain}
-    .brand-mark{padding-left:18px;border-left:1px solid #383838;color:#aaa;font-size:9px;font-weight:800;letter-spacing:.19em;white-space:nowrap}
-    .back{display:inline-flex;align-items:center;gap:8px;color:#eee;text-decoration:none;font-size:9px;font-weight:800;letter-spacing:.12em;border-bottom:1px solid var(--red);padding:7px 0;white-space:nowrap}.back:hover{color:var(--red)}
-    .eyebrow{display:flex;align-items:center;gap:10px;margin:44px 0 14px;color:var(--red);font-size:9px;font-weight:800;letter-spacing:.19em}.eyebrow:before{content:"";width:20px;height:3px;background:var(--red)}
-    h1{max-width:760px;margin:0 0 14px;font-size:clamp(38px,7vw,70px);line-height:.96;letter-spacing:-.065em;text-transform:uppercase}
-    .intro{max-width:620px;margin:0 0 38px;color:#aaa;font-size:13px;line-height:1.8}
-    .timeline{display:grid;gap:14px}.release{padding:23px 26px 22px 29px;background:linear-gradient(110deg,#121212,#0c0c0c);border:1px solid var(--line);border-left:2px solid #454545;transition:border-color .2s ease}.release.current{border-left:3px solid var(--red);background:linear-gradient(110deg,#180e0e,#0d0d0d)}.release:hover{border-color:#555}.release.current:hover{border-color:var(--red)}
-    .release-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:13px}.version{font-size:clamp(17px,3vw,22px);font-weight:900;letter-spacing:-.035em}.version span{color:var(--red)}time{display:block;margin-top:5px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.tag{padding:5px 8px;color:#fff;background:var(--red);font-size:8px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
-    ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;color:#c2c2c2;font-size:11px;line-height:1.65}li{position:relative;padding-left:17px}li:before{position:absolute;left:0;top:0;color:var(--red);content:"—"}
-    .bottom{display:flex;justify-content:space-between;gap:16px;margin-top:42px;padding-top:20px;border-top:1px solid var(--line);color:#777;font-size:9px;letter-spacing:.08em}.bottom strong{color:#eee}
-    @media(max-width:600px){main{width:calc(100% - 28px);padding-top:28px}.top{align-items:flex-start;flex-direction:column}.brand img{width:145px}.brand-mark{font-size:8px}.eyebrow{margin-top:34px}.release{padding:19px 17px}.release-head{flex-direction:column}.tag{order:-1}.bottom{flex-direction:column}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
-  </style>
+  <link rel="icon" href="./assets/favicon-dark.svg?v=1.8.3" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css?v=1.8.3">
 </head>
 <body>
-  <main>
-    <header class="top">
-      <div class="brand"><img src="./assets/seven-speed-logo-dark.png" alt="SEVEN SPEED"><span class="brand-mark">STEM RACING<br>PROFESSIONAL TEAM</span></div>
-      <a class="back" href="./index.html">← VOLTAR AO VISUALIZADOR</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="SEVEN SPEED BA — voltar ao visualizador">
+        <span class="brand-logo"><img src="./assets/seven-speed-logo-dark.png" alt="SEVEN SPEED"></span>
+        <span class="brand-caption">
+          <strong>SEVEN SPEED BA</strong>
+          <small>STEM RACING · PROFESSIONAL TEAM</small>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a class="nav-cta" href="./index.html">VOLTAR AO VISUALIZADOR <span aria-hidden="true">↗</span></a>
+      </nav>
     </header>
-    <div class="eyebrow">SEVEN SPEED BA <span>/</span> CHANGELOG</div>
-    <h1>Histórico de versões.</h1>
-    <p class="intro">Registro de recursos, melhorias técnicas e atualizações da experiência digital da SEVEN SPEED.</p>
-    <section class="timeline" aria-label="Versões">
-      <article class="release current"><div class="release-head"><div><div class="version"><span>v1.7.0</span> — Estabilidade e apresentação refinadas</div><time datetime="2026-11-28">28 novembro 2026</time></div><span class="tag">VERSÃO ATUAL</span></div>
-        <ul>
-          <li>Correção do enquadramento ao sair da comparação de vistas, com restauração da proporção e retorno suave à vista original.</li>
-          <li>Rotação automática, gestos, zoom, arraste com inércia e seleção de malhas funcionam nas duas vistas; no modo separado, os comandos acompanham a vista ativa.</li>
-          <li>No modo independente em desktop, a posição da mão na prévia seleciona a vista correspondente; duas mãos distribuídas pelas duas metades mantêm a seleção estável.</li>
-          <li>Redimensionar a janela recalcula o layout sem reiniciar a comparação nem emitir efeitos sonoros acidentais.</li>
-          <li>Projeção e distância de câmera calculadas individualmente para cada metade do viewport e para o modo mobile.</li>
-          <li>Antialiasing e filtragem anisotrópica ajustada ao perfil de desempenho, preservando integralmente o arquivo GLB.</li>
-          <li>Tela de carregamento institucional em página inteira, com montagem animada da logo e progresso de carregamento.</li>
-          <li>Tela de erro própria, com identidade visual SEVEN SPEED e opção de tentar novamente.</li>
-        </ul>
-      </article>
-      <article class="release">
-        <div class="release-head"><div><div class="version"><span>v1.6.0</span> — Coordenação e visualização avançada</div><time datetime="2026-11-28">28 novembro 2026</time></div></div>
-        <ul>
-          <li>Sincronização entre abas para tema, idioma, acessibilidade, performance e configurações de câmera.</li>
-          <li>Bloqueio de uso simultâneo da câmera, liberação ao fechar a aba e aviso de cinemática em execução em outra janela.</li>
-          <li>Modo de captura PNG sem overlays, com cópia para a área de transferência ou download alternativo.</li>
-          <li>Gizmo de orientação X/Y/Z com alinhamento suave.</li>
-          <li>Comparação de vistas com câmeras independentes, sincronização opcional e alternância mobile.</li>
-          <li>Navegação por swipe nas seções em dispositivos touch, sem interferir no arraste do modelo.</li>
-          <li>Tracking com MediaPipe Tasks Vision, inferência em novos frames, One Euro Filter e estabilização temporal dos gestos.</li>
-          <li>Correção estrutural do painel de privacidade: as preferências ficam apenas em Configurações e não aparecem no rodapé.</li>
-        </ul>
-      </article>
-      <article class="release"><div class="release-head"><div><div class="version"><span>v1.5.0</span> — Inspeção e controle refinados</div><time datetime="2026-11-28">28 novembro 2026</time></div></div><ul><li>Plano de corte X/Y/Z em tempo real sem alterar o GLB.</li><li>Isolamento de malhas numeradas e restauração de todas as partes.</li><li>Remoção dos hotspots e rótulos automáticos de componentes.</li><li>Controles acionáveis de saída da tela cheia e dicas temporárias.</li></ul></article>
-      <article class="release"><div class="release-head"><div><div class="version"><span>v1.4.0</span> — Controles de inspeção</div><time datetime="2026-11-28">28 novembro 2026</time></div></div><ul><li>Perfis de performance, prévia da câmera ocultável e recarga do modelo.</li><li>Configurações e navegação superior refinadas.</li><li>Privacidade gerenciada dentro das configurações.</li></ul></article>
-      <article class="release"><div class="release-head"><div><div class="version"><span>v1.3.0</span> — Refinamento visual e desempenho</div><time datetime="2026-11-28">28 novembro 2026</time></div></div><ul><li>Palco 3D mais compacto e autoenquadramento responsivo.</li><li>Rolagem única em configurações e scrollbar fina.</li><li>Otimização da câmera, inércia e pausa da rotação automática.</li><li>Iluminação de estúdio, sombra de contato, fog e grid dinâmico.</li></ul></article>
-      <article class="release"><div class="release-head"><div><div class="version"><span>v1.2.0</span> — Cinemática e compatibilidade</div><time datetime="2026-11-28">28 novembro 2026</time></div></div><ul><li>Fallback em vídeo para falhas de WebGL ou do carregamento do Three.js.</li><li>Registro e reprodução em loop de pontos de observação.</li><li>Configuração da câmera e otimizações de visibilidade.</li></ul></article>
-      <article class="release"><div class="release-head"><div><div class="version"><span>v1.1.0</span> — Preferências e segurança</div><time datetime="2026-11-27">27 novembro 2026</time></div></div><ul><li>Temas, idiomas e preferências locais persistentes.</li><li>Recursos de acessibilidade e consentimento granular.</li><li>Cabeçalhos de segurança e documentação de hospedagem.</li></ul></article>
-      <article class="release"><div class="release-head"><div><div class="version"><span>v1.0.0</span> — Primeira versão Seven Speed</div><time datetime="2026-11-26">26 novembro 2026</time></div></div><ul><li>Visualizador 3D dedicado ao modelo do carro da SEVEN SPEED.</li><li>Controles por mouse, toque e gestos das mãos.</li><li>Identidade visual da equipe, canais institucionais e créditos técnicos.</li></ul></article>
-    </section>
-    <footer class="bottom"><span>© <strong>SEVEN SPEED BA</strong> · STEM RACING</span><span>GO BEYOND THE SPEED!</span></footer>
-  </main>
+
+    <main>
+      <section class="intro-section" aria-labelledby="page-title">
+        <div class="eyebrow">
+          <span class="eyebrow-mark" aria-hidden="true"></span>
+          SEVEN SPEED BA <span class="eyebrow-slash">/</span> CHANGELOG
+        </div>
+        <div class="intro-grid">
+          <h1 id="page-title">HISTÓRICO <span>DE VERSÕES.</span></h1>
+          <div class="intro-copy">
+            <p>Registro de recursos, melhorias técnicas e atualizações da experiência digital da SEVEN SPEED.</p>
+            <span class="intro-tag">GO BEYOND THE SPEED!</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="interaction-notes" aria-labelledby="history-heading">
+        <div class="notes-heading">
+          <span class="section-index">VERSÕES <span class="eyebrow-slash">/</span> 01—10</span>
+          <h2 id="history-heading">Evolução contínua da experiência.</h2>
+        </div>
+
+        <div class="interaction-methods">
+          <article id="v1-8-3">
+            <span>01 / VERSÃO ATUAL</span>
+            <h3>v1.8.3 — Robustez de publicação e refinamentos</h3>
+            <p>30 novembro 2026</p>
+            <p>— Página de erro própria quando a aplicação é aberta por protocolo local; instruções para iniciar o servidor HTTP ou acessar a publicação HTTPS.</p>
+            <p>— Bloqueio explícito de carregamento do GLB por `file:///`; o modelo passa a ser requisitado por URL HTTP(S), validado e interpretado a partir do buffer recebido.</p>
+            <p>— Revalidação do Service Worker também encontra recursos locais versionados quando precisa usar o cache em modo offline.</p>
+            <p>— Estado da vista é persistido ao concluir centralizações e animações de alinhamento.</p>
+            <p>— README técnico expandido com quatro pranchas ilustrativas, pipeline de GLB, tracking, segurança, publicação, atualização e checklist.</p>
+            <p>— Imagens de documentação preservadas no controle de versão pelo `.gitignore`.</p>
+          </article>
+
+          <article id="v1-8">
+            <span>02 / HISTÓRICO</span>
+            <h3>v1.8.2 — Carregamento resiliente e atualização contínua</h3>
+            <p>30 novembro 2026</p>
+            <p>— O GLB agora é requisitado por uma URL HTTP/HTTPS explícita, validado pela assinatura binária e interpretado a partir do buffer recebido; o navegador não tenta acessar caminhos de arquivo local.</p>
+            <p>— Progresso real de transferência, timeout, cancelamento de tentativas antigas e uma repetição automática para falhas transitórias.</p>
+            <p>— Política CSP separa estilos externos de atributos dinâmicos; o aviso sem JavaScript não contém mais um bloco de estilo inline.</p>
+            <p>— Revalidação de HTML, scripts, estilos e modelo; service worker atualiza a aplicação e remove caches de versões anteriores.</p>
+            <p>— Avisos de conectividade, recuperação de contexto WebGL, ajuste adaptativo do perfil automático e restauração da última vista.</p>
+            <p>— Atalhos de teclado, gerenciamento de foco do painel de configurações e documentação ilustrada do funcionamento real do visualizador.</p>
+            <p>— Transferência do modelo com validação do conteúdo GLB, cancelamento de requisições antigas e mensagens de erro específicas para URL local, indisponibilidade e timeout.</p>
+            <p>— Atualização automática via service worker, consulta da nova versão ao retornar à aba e revalidação dos arquivos publicados.</p>
+            <p>— Ativação opcional do diagnóstico de desenvolvimento pelo comando <code>showDevLog()</code>; o site não limpa o histórico do console.</p>
+            <p>— Documentação técnica expandida, com pranchas ilustrativas, pipeline real do GLB, arquitetura de tracking, cache, atualização e lista de verificações de publicação.</p>
+          </article>
+
+          <article id="v1-7">
+            <span>03 / HISTÓRICO</span>
+            <h3>v1.7.0 — Estabilidade e apresentação refinadas</h3>
+            <p>28 novembro 2026</p>
+            <p>— Correção do enquadramento ao sair da comparação de vistas, com restauração da proporção e retorno suave à vista original.</p>
+            <p>— Rotação automática, gestos, zoom, arraste com inércia e seleção de malhas funcionam nas duas vistas; no modo separado, os comandos acompanham a vista ativa.</p>
+            <p>— No modo independente em desktop, a posição da mão na prévia seleciona a vista correspondente; duas mãos distribuídas pelas duas metades mantêm a seleção estável.</p>
+            <p>— Redimensionar a janela recalcula o layout sem reiniciar a comparação nem emitir efeitos sonoros acidentais.</p>
+            <p>— Projeção e distância de câmera calculadas individualmente para cada metade do viewport e para o modo mobile.</p>
+            <p>— Antialiasing e filtragem anisotrópica ajustada ao perfil de desempenho, preservando integralmente o arquivo GLB.</p>
+            <p>— Tela de carregamento institucional em página inteira, com montagem animada da logo e progresso de carregamento.</p>
+            <p>— Tela de erro própria, com identidade visual SEVEN SPEED e opção de tentar novamente.</p>
+          </article>
+
+          <article id="v1-6">
+            <span>04 / HISTÓRICO</span>
+            <h3>v1.6.0 — Coordenação e visualização avançada</h3>
+            <p>28 novembro 2026</p>
+            <p>— Sincronização entre abas para tema, idioma, acessibilidade, performance e configurações de câmera.</p>
+            <p>— Bloqueio de uso simultâneo da câmera, liberação ao fechar a aba e aviso de cinemática em execução em outra janela.</p>
+            <p>— Modo de captura PNG sem overlays, com cópia para a área de transferência ou download alternativo.</p>
+            <p>— Gizmo de orientação X/Y/Z com alinhamento suave.</p>
+            <p>— Comparação de vistas com câmeras independentes, sincronização opcional e alternância mobile.</p>
+            <p>— Navegação por swipe nas seções em dispositivos touch, sem interferir no arraste do modelo.</p>
+            <p>— Tracking com MediaPipe Tasks Vision, inferência em novos frames, One Euro Filter e estabilização temporal dos gestos.</p>
+            <p>— Correção estrutural do painel de privacidade: as preferências ficam apenas em Configurações e não aparecem no rodapé.</p>
+          </article>
+
+          <article id="v1-5">
+            <span>05 / HISTÓRICO</span>
+            <h3>v1.5.0 — Inspeção e controle refinados</h3>
+            <p>28 novembro 2026</p>
+            <p>— Plano de corte X/Y/Z em tempo real sem alterar o GLB.</p>
+            <p>— Isolamento de malhas numeradas e restauração de todas as partes.</p>
+            <p>— Remoção dos hotspots e rótulos automáticos de componentes.</p>
+            <p>— Controles acionáveis de saída da tela cheia e dicas temporárias.</p>
+          </article>
+
+          <article id="v1-4">
+            <span>06 / HISTÓRICO</span>
+            <h3>v1.4.0 — Controles de inspeção</h3>
+            <p>28 novembro 2026</p>
+            <p>— Perfis de performance, prévia da câmera ocultável e recarga do modelo.</p>
+            <p>— Configurações e navegação superior refinadas.</p>
+            <p>— Privacidade gerenciada dentro das configurações.</p>
+          </article>
+
+          <article id="v1-3">
+            <span>07 / HISTÓRICO</span>
+            <h3>v1.3.0 — Refinamento visual e desempenho</h3>
+            <p>28 novembro 2026</p>
+            <p>— Palco 3D mais compacto e autoenquadramento responsivo.</p>
+            <p>— Rolagem única em configurações e scrollbar fina.</p>
+            <p>— Otimização da câmera, inércia e pausa da rotação automática.</p>
+            <p>— Iluminação de estúdio, sombra de contato, fog e grid dinâmico.</p>
+          </article>
+
+          <article id="v1-2">
+            <span>08 / HISTÓRICO</span>
+            <h3>v1.2.0 — Cinemática e compatibilidade</h3>
+            <p>28 novembro 2026</p>
+            <p>— Fallback em vídeo para falhas de WebGL ou do carregamento do Three.js.</p>
+            <p>— Registro e reprodução em loop de pontos de observação.</p>
+            <p>— Configuração da câmera e otimizações de visibilidade.</p>
+          </article>
+
+          <article id="v1-1">
+            <span>09 / HISTÓRICO</span>
+            <h3>v1.1.0 — Preferências e segurança</h3>
+            <p>27 novembro 2026</p>
+            <p>— Temas, idiomas e preferências locais persistentes.</p>
+            <p>— Recursos de acessibilidade e consentimento granular.</p>
+            <p>— Cabeçalhos de segurança e documentação de hospedagem.</p>
+          </article>
+
+          <article id="v1-0">
+            <span>09 / PRIMEIRA VERSÃO</span>
+            <h3>v1.0.0 — Primeira versão Seven Speed</h3>
+            <p>26 novembro 2026</p>
+            <p>— Visualizador 3D dedicado ao modelo do carro da SEVEN SPEED.</p>
+            <p>— Controles por mouse, toque e gestos das mãos.</p>
+            <p>— Identidade visual da equipe, canais institucionais e créditos técnicos.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <img src="./assets/seven-speed-logo-dark.png" alt="SEVEN SPEED BA">
+          <p>STEM RACING</p>
+        </div>
+        <div class="footer-identity">
+          <span>HISTÓRICO DO PROJETO</span>
+          <strong>SEVEN SPEED BA</strong>
+          <small>Registro de versões da experiência digital.</small>
+        </div>
+        <div class="footer-links">
+          <span>ACESSO</span>
+          <a href="./index.html">Visualizador 3D ↗</a>
+          <a href="https://www.instagram.com/sevenspeedba/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.linkedin.com/company/sevenspeedba/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 <strong>SEVEN SPEED BA</strong> · STEM RACING</span>
+        <span>GO BEYOND THE SPEED!</span>
+      </div>
+    </footer>
+  </div>
+  <script src="./src/update-register.js?v=1.8.3" defer></script>
 </body>
 </html>

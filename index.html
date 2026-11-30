@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF" id="theme-color-meta">
   <meta name="author" content="Seven Speed BA">
+  <meta name="build-version" content="1.8.3">
   <meta name="description" content="Explore o modelo 3D do carro da Seven Speed com controle por mouse, toque e gestos das mãos.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>SEVEN SPEED — Visualizador 3D</title>
@@ -13,9 +14,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./assets/site.webmanifest">
-  <script src="./src/preferences-init.js"></script>
-  <script src="./src/fallback.js"></script>
-  <link rel="stylesheet" href="./src/styles.css">
+  <script src="./src/preferences-init.js?v=1.8.3"></script>
+  <script src="./src/fallback.js?v=1.8.3"></script>
+  <link rel="stylesheet" href="./src/styles.css?v=1.8.3">
   <script type="importmap">
     {
       "imports": {
@@ -37,7 +38,7 @@
       </div>
       <strong data-i18n="siteLoadingTitle">PREPARANDO A EXPERIÊNCIA</strong>
       <small id="site-loading-detail" data-i18n="siteLoadingDetail">Inicializando o ambiente de visualização…</small>
-      <span class="loading-progress-track"><span id="site-loading-progress"></span></span>
+      <span class="loading-progress-track" role="progressbar" aria-label="Progresso do carregamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="site-loading-progress"></span></span>
       <span class="site-loader-caption">SEVEN SPEED · STEM RACING</span>
     </div>
   </div>
@@ -113,7 +114,7 @@
               </div>
               <strong data-i18n="preparingModel">Preparando o modelo</strong>
               <small id="loading-detail" data-i18n="loadingGeometry">Carregando geometria e materiais…</small>
-              <span class="loading-progress-track"><span id="loading-progress-bar"></span></span>
+              <span class="loading-progress-track" role="progressbar" aria-label="Progresso do modelo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loading-progress-bar"></span></span>
             </div>
             <div class="model-error hidden" id="model-error" role="alert">
               <strong data-i18n="modelErrorTitle">Não foi possível carregar o modelo 3D.</strong>
@@ -355,8 +356,9 @@
     <button type="button" class="mobile-section-dot" data-section-target="interaction-notes" aria-label="Como interagir" data-i18n-aria="interactionSection"></button>
   </nav>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <noscript><style>#site-loading-screen{display:none!important}</style><p class="noscript-note">Este visualizador requer JavaScript para renderizar o modelo 3D e interpretar gestos.</p></noscript>
-  <script type="module" src="./src/bootstrap.js"></script>
+  <noscript><p class="noscript-note">Este visualizador requer JavaScript para renderizar o modelo 3D e interpretar gestos.</p></noscript>
+  <script src="./src/update-register.js?v=1.8.3" defer></script>
+  <script type="module" src="./src/bootstrap.js?v=1.8.3"></script>
   <script nomodule src="./src/legacy-fallback.js"></script>
 </body>
 </html>

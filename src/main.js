@@ -90,6 +90,7 @@ let accessibilityPreferences = {
   reducedMotion: readBooleanStorage('seven-access-reduced-motion')
 };
 
+const APP_VERSION = '1.8.3';
 const MODEL_URL = './assets/seven-speed-car.glb';
 const ZOOM_MIN = 7.0;
 const ZOOM_MAX = 24.0;
@@ -106,6 +107,13 @@ let camera;
 let modelGroup;
 let loadedModel = null;
 let modelReady = false;
+let modelLoadController = null;
+let modelLoadSequence = 0;
+let webglContextLost = false;
+let resizeFrameId = 0;
+let adaptiveFrameWindow = { startedAt: performance.now(), frames: 0, totalDelta: 0, lastChangeAt: 0 };
+let viewSaveTimer = 0;
+let dialogReturnFocus = null;
 let animationFrame = 0;
 let lastFrame = performance.now();
 let rx = -0.08;
@@ -221,10 +229,10 @@ function getPerformanceProfile() {
   return PERFORMANCE_PROFILES[activePerformanceMode] || PERFORMANCE_PROFILES.standard;
 }
 
-function applyPerformanceMode(preference = performancePreference, persist = true) {
+function applyPerformanceMode(preference = performancePreference, persist = true, autoTierOverride = null) {
   if (!VALID_PERFORMANCE_MODES.includes(preference)) preference = 'auto';
   performancePreference = preference;
-  activePerformanceMode = preference === 'auto' ? detectAutomaticPerformance() : preference;
+  activePerformanceMode = preference === 'auto' ? (autoTierOverride || detectAutomaticPerformance()) : preference;
   if (persist) { safeStorageSet('seven-performance', preference); broadcastPreference('performance', preference); }
   const select = $('#performance-mode');
   if (select) select.value = preference;
@@ -250,6 +258,48 @@ function applyPerformanceMode(preference = performancePreference, persist = true
   }
   if (renderer && camera) resizeRenderer();
   return activePerformanceMode;
+}
+
+function updateAdaptivePerformance(delta, now = performance.now()) {
+  if (performancePreference !== 'auto' || !renderer || document.hidden || !viewportVisible) return;
+  adaptiveFrameWindow.frames += 1;
+  adaptiveFrameWindow.totalDelta += Math.min(80, delta);
+  const elapsed = now - adaptiveFrameWindow.startedAt;
+  if (elapsed < 4800 || adaptiveFrameWindow.frames < 45) return;
+  const average = adaptiveFrameWindow.totalDelta / adaptiveFrameWindow.frames;
+  const tiers = ['very-low', 'low', 'standard', 'high', 'ultra'];
+  const currentIndex = Math.max(0, tiers.indexOf(activePerformanceMode));
+  let nextIndex = currentIndex;
+  if (average > 29 && currentIndex > 0) nextIndex -= 1;
+  else if (average < 17 && now - adaptiveFrameWindow.lastChangeAt > 14000 && currentIndex < tiers.length - 1) nextIndex += 1;
+  if (nextIndex !== currentIndex) {
+    adaptiveFrameWindow.lastChangeAt = now;
+    applyPerformanceMode('auto', false, tiers[nextIndex]);
+  }
+  adaptiveFrameWindow = { startedAt: now, frames: 0, totalDelta: 0, lastChangeAt: adaptiveFrameWindow.lastChangeAt };
+}
+
+function restoreSavedView() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('seven-last-view-v1') || 'null');
+    if (!saved || ![saved.rx, saved.ry, saved.rz, saved.zoom].every(Number.isFinite)) return false;
+    rx = targetRx = THREE.MathUtils.clamp(saved.rx, -Math.PI * 0.9, Math.PI * 0.9);
+    ry = targetRy = THREE.MathUtils.euclideanModulo(saved.ry, Math.PI * 2);
+    rz = targetRz = THREE.MathUtils.clamp(saved.rz, -Math.PI, Math.PI);
+    zoom = targetZoom = THREE.MathUtils.clamp(saved.zoom, ZOOM_MIN, ZOOM_MAX);
+    return true;
+  } catch { return false; }
+}
+
+function persistCurrentView() {
+  try {
+    localStorage.setItem('seven-last-view-v1', JSON.stringify({ rx: targetRx, ry: targetRy, rz: targetRz, zoom: targetZoom, savedAt: Date.now() }));
+  } catch { /* Local storage may be unavailable or full. */ }
+}
+
+function scheduleViewPersistence() {
+  window.clearTimeout(viewSaveTimer);
+  viewSaveTimer = window.setTimeout(persistCurrentView, 420);
 }
 
 function loadCinematicPoints() {
@@ -588,6 +638,7 @@ function updateViewTween(now) {
   }
   if (progress >= 1) {
     viewTween = null;
+    scheduleViewPersistence();
     tween.onComplete?.();
   }
 }
@@ -605,8 +656,10 @@ function checkPortraitPrompt() {
 function openDialog(id) {
   const dialog = document.getElementById(id);
   if (!dialog) return;
+  dialogReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   if (typeof dialog.showModal === 'function') dialog.showModal();
   else dialog.setAttribute('open', '');
+  requestAnimationFrame(() => (dialog.querySelector('button, select, input, [tabindex="0"]') || dialog).focus?.({ preventScroll: true }));
 }
 
 function closeDialog(id) {
@@ -614,6 +667,7 @@ function closeDialog(id) {
   if (!dialog) return;
   if (typeof dialog.close === 'function') dialog.close();
   else dialog.removeAttribute('open');
+  requestAnimationFrame(() => { if (dialogReturnFocus?.isConnected) dialogReturnFocus.focus({ preventScroll: true }); dialogReturnFocus = null; });
 }
 
 function openDatabase() {
@@ -848,6 +902,20 @@ function createScene() {
   renderer.domElement.className = 'three-canvas';
   renderer.domElement.setAttribute('aria-label', t('viewportLabel'));
   viewport.prepend(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    webglContextLost = true;
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    showModelError(t('webglLost'));
+  }, false);
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    webglContextLost = false;
+    showSiteLoading();
+    modelError.classList.add('hidden');
+    loadModel();
+    updateRenderActivity();
+  }, false);
 
   // Neutral studio reflections generated locally; no external HDR download.
   try {
@@ -919,9 +987,9 @@ function createScene() {
   raycaster = new THREE.Raycaster();
 
   resizeRenderer();
-  window.addEventListener('resize', () => { resizeRenderer(); if (compareMode) setCompareMode(true, { silent: true }); }, { passive: true });
+  window.addEventListener('resize', scheduleRendererResize, { passive: true });
   if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(resizeRenderer);
+    const observer = new ResizeObserver(scheduleRendererResize);
     observer.observe(viewport);
   }
   bindViewportControls();
@@ -947,6 +1015,18 @@ function createScene() {
   updateRenderActivity();
 }
 
+function scheduleRendererResize() {
+  if (resizeFrameId) return;
+  resizeFrameId = requestAnimationFrame(() => {
+    resizeFrameId = 0;
+    resizeRenderer();
+    if (compareMode) {
+      const mobile = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+      if (mobile) activeCompareSide = compareMobileSide;
+    }
+  });
+}
+
 function resizeRenderer() {
   if (!renderer || !camera) return;
   const width = Math.max(1, viewport.clientWidth);
@@ -970,6 +1050,7 @@ function resizeRenderer() {
 
 function markUserInteraction() {
   autoRotateResumeAt = performance.now() + 2000;
+  scheduleViewPersistence();
   if (cinematicActive) stopCinematic(false);
 }
 
@@ -1197,7 +1278,176 @@ function revealFullscreenCursor() {
   fullscreenHintTimer = window.setTimeout(() => viewport.classList.add('fullscreen-hint-dismissed'), 3600);
 }
 
-function loadModel() {
+function updateModelProgress(loaded, total = 0) {
+  const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : null;
+  const transferred = (loaded / (1024 * 1024)).toFixed(1);
+  const text = percent === null ? `${t('transferred')} ${transferred} MB…` : `${t('loadingFile')} ${percent}%`;
+  loadingDetail.textContent = text;
+  if (siteLoadingDetail) siteLoadingDetail.textContent = text;
+  const progress = percent === null ? 0 : percent;
+  const progressBar = $('#loading-progress-bar');
+  if (progressBar) {
+    progressBar.style.width = `${progress}%`;
+    progressBar.parentElement?.setAttribute('aria-valuenow', String(progress));
+  }
+  if (siteLoadingProgress) {
+    siteLoadingProgress.style.width = `${progress}%`;
+    siteLoadingProgress.parentElement?.setAttribute('aria-valuenow', String(progress));
+  }
+}
+
+async function fetchGLBBuffer(url, sequence, attempt = 0) {
+  const controller = new AbortController();
+  modelLoadController = controller;
+  let timedOut = false;
+  const timeout = window.setTimeout(() => { timedOut = true; controller.abort(); }, 55000);
+  try {
+    const response = await fetch(url.href, {
+      method: 'GET',
+      mode: 'same-origin',
+      credentials: 'same-origin',
+      cache: attempt ? 'reload' : 'no-cache',
+      signal: controller.signal,
+      headers: { 'Accept': 'model/gltf-binary, application/octet-stream;q=0.9, */*;q=0.2' }
+    });
+    if (!response.ok) {
+      const httpError = new Error(`HTTP ${response.status}`);
+      httpError.status = response.status;
+      throw httpError;
+    }
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html') || contentType.includes('application/json')) {
+      throw new Error('Server returned a document instead of a GLB');
+    }
+    const total = Number(response.headers.get('content-length') || 0);
+    let buffer;
+    if (response.body && typeof response.body.getReader === 'function') {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (sequence !== modelLoadSequence) {
+          await reader.cancel().catch(() => {});
+          throw new DOMException('Superseded model load', 'AbortError');
+        }
+        chunks.push(value);
+        received += value.byteLength;
+        updateModelProgress(received, total);
+      }
+      const merged = new Uint8Array(received);
+      let offset = 0;
+      for (const chunk of chunks) { merged.set(chunk, offset); offset += chunk.byteLength; }
+      buffer = merged.buffer;
+    } else {
+      buffer = await response.arrayBuffer();
+      updateModelProgress(buffer.byteLength, total || buffer.byteLength);
+    }
+    if (sequence !== modelLoadSequence) throw new DOMException('Superseded model load', 'AbortError');
+    const bytes = new Uint8Array(buffer, 0, Math.min(4, buffer.byteLength));
+    if (bytes.length !== 4 || bytes[0] !== 0x67 || bytes[1] !== 0x6c || bytes[2] !== 0x54 || bytes[3] !== 0x46) {
+      throw new Error('GLB signature mismatch');
+    }
+    return buffer;
+  } catch (error) {
+    if (timedOut) { const timeoutError = new Error('Model request timed out'); timeoutError.name = 'TimeoutError'; throw timeoutError; }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+    if (modelLoadController === controller) modelLoadController = null;
+  }
+}
+
+function disposeLoadedGLTF(gltf) {
+  const sceneToDispose = gltf?.scene;
+  if (!sceneToDispose) return;
+  sceneToDispose.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (object.material) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((material) => material.dispose());
+    }
+  });
+}
+
+function handleLoadedGLTF(gltf, sequence) {
+  if (sequence !== modelLoadSequence) { disposeLoadedGLTF(gltf); return; }
+  loadedModel = gltf.scene;
+  const bounds = new THREE.Box3().setFromObject(loadedModel);
+  const center = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const largestDimension = Math.max(size.x, size.y, size.z);
+
+  if (!Number.isFinite(largestDimension) || largestDimension <= 0) {
+    showModelError(t('modelInvalid'));
+    return;
+  }
+
+  const fitScale = 8.3 / largestDimension;
+  loadedModel.scale.setScalar(fitScale);
+  loadedModel.position.copy(center).multiplyScalar(-fitScale);
+  loadedModel.updateMatrixWorld(true);
+  const normalizedBounds = new THREE.Box3().setFromObject(loadedModel);
+  const floorY = normalizedBounds.min.y - 0.025;
+
+  const deviceAnisotropy = renderer?.capabilities?.getMaxAnisotropy?.() || 1;
+  const qualityAnisotropy = activePerformanceMode === 'ultra' ? deviceAnisotropy : activePerformanceMode === 'high' ? Math.min(8, deviceAnisotropy) : activePerformanceMode === 'standard' ? Math.min(4, deviceAnisotropy) : activePerformanceMode === 'low' ? Math.min(2, deviceAnisotropy) : 1;
+  loadedModel.traverse((object) => {
+    if (!object.isMesh) return;
+    object.frustumCulled = true;
+    object.castShadow = true;
+    object.receiveShadow = false;
+    if (object.material) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((material) => {
+        if ('envMapIntensity' in material) material.envMapIntensity = 0.62;
+        ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'].forEach((key) => {
+          const texture = material[key];
+          if (texture && 'anisotropy' in texture && texture.anisotropy < qualityAnisotropy) {
+            texture.anisotropy = qualityAnisotropy;
+            texture.needsUpdate = true;
+          }
+        });
+        material.needsUpdate = true;
+      });
+    }
+  });
+
+  if (contactShadowPlane) contactShadowPlane.position.y = floorY;
+  if (gridHelper) gridHelper.position.y = floorY - 0.035;
+  modelGroup.add(loadedModel);
+  if (secondaryModelGroup) {
+    if (secondaryModel) secondaryModelGroup.remove(secondaryModel);
+    secondaryModel = loadedModel.clone(true);
+    secondaryModelGroup.add(secondaryModel);
+    secondaryModelGroup.visible = compareMode;
+  }
+  modelGroup.rotation.set(rx, ry, rz);
+  lastShadowRotation = { rx, ry, rz };
+  lastShadowUpdateAt = performance.now();
+  if (renderer?.shadowMap) renderer.shadowMap.needsUpdate = true;
+  clippingMaterials = new WeakMap();
+  buildModelMeshList();
+  if (clippingEnabled) updateClippingPlane();
+  modelReady = true;
+  window.sevenSpeedDebug?.('model-ready', { meshes: modelMeshes.length, version: APP_VERSION });
+  setModelStatus('modelReady', 'ready');
+  updateZoomControls();
+  loadingPanel.classList.add('is-fading');
+  window.setTimeout(() => loadingPanel.classList.add('hidden'), 340);
+  hideSiteLoading();
+  hideSiteError();
+  viewport.classList.add('model-ready');
+  $('#viewport-hint').classList.remove('hidden', 'dismissed');
+  window.dispatchEvent(new CustomEvent('seven-speed:model-ready'));
+  notify(t('modelReady'));
+}
+
+async function loadModel() {
+  const sequence = ++modelLoadSequence;
+  window.sevenSpeedDebug?.('model-load-start', { version: APP_VERSION, source: MODEL_URL });
+  modelLoadController?.abort();
   if (loadedModel) {
     if (secondaryModel && secondaryModelGroup) secondaryModelGroup.remove(secondaryModel);
     secondaryModel = null;
@@ -1223,110 +1473,78 @@ function loadModel() {
   setPickMode(false);
   viewport.classList.remove('model-ready');
   modelError.classList.add('hidden');
+  hideSiteError();
+  showSiteLoading();
   loadingPanel.classList.remove('hidden', 'is-fading');
   loadingDetail.textContent = t('modelLoadingDetail');
-  const progressBar = $('#loading-progress-bar');
-  if (progressBar) progressBar.style.width = '0%';
+  updateModelProgress(0, 0);
   setModelStatus('loadingModel');
 
+  let modelURL;
+  try {
+    modelURL = new URL(MODEL_URL, document.baseURI);
+  } catch {
+    showModelError(t('modelHttpError'));
+    return;
+  }
+  if (!['http:', 'https:'].includes(modelURL.protocol)) {
+    showModelError(t('modelNeedsHttp'));
+    return;
+  }
+  modelURL.searchParams.set('v', APP_VERSION);
+  const resourceBase = new URL('.', modelURL).href;
   const loader = new GLTFLoader();
-  loader.load(
-    MODEL_URL,
-    (gltf) => {
-      loadedModel = gltf.scene;
-      const bounds = new THREE.Box3().setFromObject(loadedModel);
-      const center = bounds.getCenter(new THREE.Vector3());
-      const size = bounds.getSize(new THREE.Vector3());
-      const largestDimension = Math.max(size.x, size.y, size.z);
-
-      if (!Number.isFinite(largestDimension) || largestDimension <= 0) {
-        showModelError('O arquivo foi aberto, mas não contém uma geometria 3D utilizável.');
-        return;
+  let buffer;
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const requestURL = new URL(modelURL.href);
+      if (attempt) requestURL.searchParams.set('retry', String(Date.now()));
+      buffer = await fetchGLBBuffer(requestURL, sequence, attempt);
+      lastError = null;
+      break;
+    } catch (error) {
+      if (sequence !== modelLoadSequence || error?.name === 'AbortError') return;
+      lastError = error;
+      const retryable = error?.name === 'TypeError' || Number(error?.status) >= 500;
+      if (attempt === 0 && retryable) {
+        loadingDetail.textContent = t('modelRetrying');
+        if (siteLoadingDetail) siteLoadingDetail.textContent = t('modelRetrying');
+        await new Promise((resolve) => window.setTimeout(resolve, 450));
+        continue;
       }
-
-      const fitScale = 8.3 / largestDimension;
-      loadedModel.scale.setScalar(fitScale);
-      loadedModel.position.copy(center).multiplyScalar(-fitScale);
-      loadedModel.updateMatrixWorld(true);
-      const normalizedBounds = new THREE.Box3().setFromObject(loadedModel);
-      const floorY = normalizedBounds.min.y - 0.025;
-
-      const deviceAnisotropy = renderer?.capabilities?.getMaxAnisotropy?.() || 1;
-      const qualityAnisotropy = activePerformanceMode === 'ultra' ? deviceAnisotropy : activePerformanceMode === 'high' ? Math.min(8, deviceAnisotropy) : activePerformanceMode === 'standard' ? Math.min(4, deviceAnisotropy) : activePerformanceMode === 'low' ? Math.min(2, deviceAnisotropy) : 1;
-      loadedModel.traverse((object) => {
-        if (!object.isMesh) return;
-        object.frustumCulled = true;
-        object.castShadow = true;
-        object.receiveShadow = false;
-        if (object.material) {
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
-          materials.forEach((material) => {
-            if ('envMapIntensity' in material) material.envMapIntensity = 0.62;
-            // Preserve the GLB's authored maps/materials while improving oblique texture sampling.
-            ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'].forEach((key) => {
-              const texture = material[key];
-              if (texture && 'anisotropy' in texture && texture.anisotropy < qualityAnisotropy) {
-                texture.anisotropy = qualityAnisotropy;
-                texture.needsUpdate = true;
-              }
-            });
-            material.needsUpdate = true;
-          });
-        }
-      });
-
-      if (contactShadowPlane) contactShadowPlane.position.y = floorY;
-      if (gridHelper) gridHelper.position.y = floorY - 0.035;
-      modelGroup.add(loadedModel);
-      if (secondaryModelGroup) {
-        if (secondaryModel) secondaryModelGroup.remove(secondaryModel);
-        secondaryModel = loadedModel.clone(true);
-        secondaryModelGroup.add(secondaryModel);
-        secondaryModelGroup.visible = compareMode;
-      }
-      modelGroup.rotation.set(rx, ry, rz);
-      lastShadowRotation = { rx, ry, rz };
-      lastShadowUpdateAt = performance.now();
-      if (renderer?.shadowMap) renderer.shadowMap.needsUpdate = true;
-      clippingMaterials = new WeakMap();
-      buildModelMeshList();
-      if (clippingEnabled) updateClippingPlane();
-      modelReady = true;
-      setModelStatus('modelReady', 'ready');
-      updateZoomControls();
-      loadingPanel.classList.add('is-fading');
-      window.setTimeout(() => loadingPanel.classList.add('hidden'), 340);
-      hideSiteLoading();
-      hideSiteError();
-      viewport.classList.add('model-ready');
-      $('#viewport-hint').classList.remove('hidden', 'dismissed');
-      window.dispatchEvent(new CustomEvent('seven-speed:model-ready'));
-      notify(t('modelReady'));
-    },
-    (event) => {
-      if (event.total > 0) {
-        const percentage = Math.min(100, Math.round((event.loaded / event.total) * 100));
-        loadingDetail.textContent = `${t('loadingFile')} ${percentage}%`;
-        const progressBar = $('#loading-progress-bar');
-        if (progressBar) progressBar.style.width = `${percentage}%`;
-        if (siteLoadingProgress) siteLoadingProgress.style.width = `${percentage}%`;
-        if (siteLoadingDetail) siteLoadingDetail.textContent = `${t('loadingFile')} ${percentage}%`;
-      } else {
-        const loadedMb = (event.loaded / (1024 * 1024)).toFixed(1);
-        loadingDetail.textContent = `${t('transferred')} ${loadedMb} MB…`;
-        if (siteLoadingDetail) siteLoadingDetail.textContent = `${t('transferred')} ${loadedMb} MB…`;
-      }
-    },
-    (error) => {
-      console.error('Falha ao carregar o GLB:', error);
-      showModelError(t('modelErrorDescription'));
+      break;
     }
-  );
+  }
+
+  if (sequence !== modelLoadSequence) return;
+  if (!buffer) {
+    const message = lastError?.name === 'TimeoutError' || lastError?.name === 'AbortError'
+      ? t('modelTimeout')
+      : lastError?.message?.includes('signature') || lastError?.message?.includes('document')
+        ? t('modelInvalid')
+        : Number(lastError?.status) === 404 ? t('modelHttpError') : t('modelErrorDescription');
+    window.sevenSpeedDebug?.('model-load-failed', { message: String(lastError?.message || lastError), status: lastError?.status || 0 });
+    console.error('[SEVEN SPEED] GLB fetch failed:', lastError);
+    showModelError(message);
+    return;
+  }
+
+  updateModelProgress(buffer.byteLength, buffer.byteLength);
+  try {
+    const gltf = await new Promise((resolve, reject) => loader.parse(buffer, resourceBase, resolve, reject));
+    if (sequence !== modelLoadSequence) { disposeLoadedGLTF(gltf); return; }
+    handleLoadedGLTF(gltf, sequence);
+  } catch (error) {
+    if (sequence !== modelLoadSequence) return;
+    console.error('[SEVEN SPEED] GLB parse failed:', error);
+    showModelError(t('modelInvalid'));
+  }
 }
 
 function updateRenderActivity() {
   const shouldRun = Boolean(renderer) && !document.hidden && viewportVisible && !window.__sevenSpeedFallbackActive;
-  if (!shouldRun) {
+  if (!shouldRun || webglContextLost) {
     if (animationFrame) cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     if (cameraLoopId) window.clearTimeout(cameraLoopId);
@@ -1349,10 +1567,11 @@ function cameraProcessingTick(now = performance.now()) {
 
 function animate() {
   animationFrame = 0;
-  if (!renderer || !scene || !camera || document.hidden || !viewportVisible || window.__sevenSpeedFallbackActive) return;
+  if (!renderer || !scene || !camera || webglContextLost || document.hidden || !viewportVisible || window.__sevenSpeedFallbackActive) return;
   const now = performance.now();
   const delta = Math.min(48, now - lastFrame);
   lastFrame = now;
+  updateAdaptivePerformance(delta, now);
 
   updateViewTween(now);
   if (cinematicActive && !viewTween && now >= cinematicHoldAt) moveToNextCinematicPoint(now);
@@ -1497,6 +1716,7 @@ function adjustRotation(dx, dy, dz = 0) {
       secondaryTargetRz += dz;
     }
   });
+  scheduleViewPersistence();
 }
 
 function adjustZoom(amount) {
@@ -1506,6 +1726,7 @@ function adjustZoom(amount) {
     else secondaryTargetZoom = THREE.MathUtils.clamp(secondaryTargetZoom + amount, ZOOM_MIN, ZOOM_MAX);
   });
   updateZoomControls();
+  scheduleViewPersistence();
 }
 
 function setCompareMode(enabled, { silent = false } = {}) {
@@ -2397,6 +2618,7 @@ async function startCamera() {
     await loadTasksVisionLandmarker();
     hasCameraResult = false;
     cameraRunning = true;
+    window.sevenSpeedDebug?.('camera-started', { width: video.videoWidth, height: video.videoHeight });
     lastDetectedVideoTime = -1;
     lastDetectionTimestamp = 0;
     lastCameraInferenceAt = 0;
@@ -2414,7 +2636,8 @@ async function startCamera() {
     cameraFrame.classList.add('hidden');
     setCameraButtons(false);
     releaseCameraOwnership();
-    notify(error.message || t('cameraError'));
+    const cameraMessage = error?.name === 'NotAllowedError' || error?.name === 'SecurityError' ? t('cameraPermissionDenied') : error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError' ? t('cameraNotFound') : error?.name === 'NotReadableError' || error?.name === 'TrackStartError' ? t('cameraInUse') : (error.message || t('cameraGenericError'));
+    notify(cameraMessage);
   } finally {
     cameraStartPending = false;
     if (!cameraRunning) $('#camera-button-label').textContent = cameraInUseElsewhere() ? t('cameraInUseOtherTab') : t('activateCamera');
@@ -2422,6 +2645,7 @@ async function startCamera() {
 }
 
 function stopCamera(showNotice = true) {
+  if (cameraRunning) window.sevenSpeedDebug?.('camera-stopped');
   cameraRunning = false;
   hasCameraResult = false;
   lastCameraInferenceAt = 0;
@@ -2631,8 +2855,27 @@ function setupMobileSectionNavigation() {
 
 function showConsoleMessage() {
   try {
-    console.clear();
+    // The application never calls console.clear(); the switch only enables extra diagnostics.
+    window.showDevLog = () => {
+      safeStorageSet('seven-dev-log-enabled', 'true');
+      window.__sevenSpeedDebugLogs = true;
+      console.info('%cSEVEN SPEED · DEV LOG ATIVADO', 'color:#FE0002;font-weight:800;letter-spacing:.08em;');
+      console.info('O histórico do console será preservado nas próximas visitas.');
+      return 'Dev log enabled';
+    };
+    window.hideDevLog = () => {
+      safeStorageSet('seven-dev-log-enabled', 'false');
+      window.__sevenSpeedDebugLogs = false;
+      console.info('SEVEN SPEED · Dev log desativado. O histórico continuará preservado.');
+      return 'Dev log disabled';
+    };
+    window.__sevenSpeedDebugLogs = readBooleanStorage('seven-dev-log-enabled');
+    window.sevenSpeedDebug = (eventName, details = null) => {
+      if (!window.__sevenSpeedDebugLogs) return;
+      console.debug('[SEVEN SPEED]', String(eventName).slice(0, 100), details ?? '');
+    };
     console.log('%cIiih, tá querendo ver o que aqui? Sai pra lá.', 'color:#FE0002;font-size:16px;font-weight:800;letter-spacing:.04em;padding:8px 0;');
+    console.info('Para habilitar diagnósticos persistentes, execute showDevLog() no console.');
   } catch { /* Console APIs may be restricted. */ }
 }
 
@@ -2740,7 +2983,7 @@ function bindUI() {
   viewport.addEventListener('keydown', (event) => {
     const key = event.key;
     if (event.target.matches('input, select, textarea, button')) return;
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '0', ' ', 'Spacebar'].includes(key)) stopCinematic(false);
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '0', ' ', 'Spacebar', 'r', 'R', 'a', 'A', 'f', 'F'].includes(key)) stopCinematic(false);
     const step = event.shiftKey ? 0.18 : 0.08;
     if (key === 'ArrowLeft') { adjustRotation(-step, 0); event.preventDefault(); }
     else if (key === 'ArrowRight') { adjustRotation(step, 0); event.preventDefault(); }
@@ -2748,8 +2991,9 @@ function bindUI() {
     else if (key === 'ArrowDown') { adjustRotation(0, step); event.preventDefault(); }
     else if (key === '+' || key === '=') { zoomBy(-0.8); event.preventDefault(); }
     else if (key === '-') { zoomBy(0.8); event.preventDefault(); }
-    else if (key === '0') { resetView(); event.preventDefault(); }
-    else if (key === ' ' || key === 'Spacebar') { setAutoRotate(!autoRotate); event.preventDefault(); }
+    else if (key === '0' || key === 'r' || key === 'R') { resetView(); event.preventDefault(); }
+    else if (key === ' ' || key === 'Spacebar' || key === 'a' || key === 'A') { setAutoRotate(!autoRotate); event.preventDefault(); }
+    else if (key === 'f' || key === 'F') { toggleFullscreen(viewport, 'model'); event.preventDefault(); }
   });
 
   const menu = $('#menu-toggle');
@@ -2812,6 +3056,7 @@ function bindUI() {
 function boot() {
   if (window.__sevenSpeedFallbackActive) return;
   showConsoleMessage();
+  restoreSavedView();
   verifyCreditPresence();
   bindUI();
   try {
@@ -2823,7 +3068,16 @@ function boot() {
     window.dispatchEvent(new CustomEvent('seven-speed:webgl-failed', { detail: { message: String(error?.message || '') } }));
     if (!window.__sevenSpeedFallbackActive) showModelError(t('modelErrorDescription'));
   }
+  window.addEventListener('offline', () => notify(t('offlineNotice')));
+  window.addEventListener('online', () => {
+    notify(t('onlineNotice'));
+    if (!modelReady && !modelError.classList.contains('hidden')) loadModel();
+  });
+  window.addEventListener('pagehide', persistCurrentView);
   window.addEventListener('beforeunload', () => {
+    modelLoadController?.abort();
+    window.clearTimeout(viewSaveTimer);
+    persistCurrentView();
     stopCamera(false);
     cancelAnimationFrame(animationFrame);
     if (cameraLoopId) window.clearTimeout(cameraLoopId);

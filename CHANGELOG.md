@@ -1,5 +1,30 @@
 # SEVEN SPEED — Histórico de versões
 
+## v1.8.3 — Robustez de publicação e refinamentos de experiência
+
+- Exibição imediata da página de erro própria quando `index.html` é aberto por `file://`; instruções claras para iniciar `py server.py` e usar `http://localhost:8080` ou HTTPS.
+- Mensagem de segurança explícita: a página não tenta carregar o GLB nem criar referências para `file:///`.
+- Revalidação offline mais consistente: o Service Worker pode localizar a cópia armazenada mesmo quando o navegador requisita uma folha ou módulo com query de versão.
+- Persistência da vista também ao concluir animações de centralização e alinhamento, não apenas ao arrastar ou ajustar o zoom.
+- Documentação ampliada com quatro pranchas ilustrativas, descrições do pipeline real do GLB, tracking, privacidade, deploy, atualizações e validação.
+- Ajuste do `.gitignore` para manter as imagens de documentação em `docs/screenshots/` sob controle de versão.
+
+## v1.8.2 — Carregamento resiliente, atualização contínua e documentação técnica
+
+- Carregamento do GLB por URL HTTP(S) explícita e `fetch()` em streaming, seguido de validação da assinatura binária e interpretação por `GLTFLoader.parse()`. O projeto não tenta criar links `file:///` para o modelo.
+- Mensagens específicas para URL local, resposta HTTP incorreta, arquivo inválido, timeout e perda do contexto WebGL.
+- Página de erro de protocolo local exibida antes da inicialização dos módulos, com instruções de execução HTTP(S); o navegador não tenta resolver referências `file:///`.
+- Timeout de 55 segundos, abortamento de carregamentos superados e uma nova tentativa automática para falhas transitórias de rede/HTTP 5xx.
+- Progresso de transferência associado corretamente ao elemento `progressbar` e atualizado conforme os blocos recebidos.
+- Service Worker com estratégia network-first, limpeza de caches antigos e verificação ao abrir/retornar à página e em intervalos de 20 minutos.
+- Cabeçalhos de revalidação em Vercel, Netlify e servidor local para reduzir a permanência de arquivos antigos.
+- Correção do uso de `Request` de navegação no Service Worker, preservando a requisição criada pelo navegador para evitar incompatibilidades entre engines.
+- Registros opcionais de desenvolvimento com `showDevLog()` e `hideDevLog()`. A aplicação não executa `console.clear()`.
+- Persistência da última rotação e zoom, perfil automático adaptativo pela cadência real de frames, atalhos de teclado e mensagens de erro de câmera classificadas.
+- README refeito com arquitetura, pipeline de carregamento, tracking, controles, segurança, publicação, testes e quatro pranchas visuais de documentação.
+- Quinze aperfeiçoamentos de qualidade de vida documentados e aplicados: validação de URL/GLB, progressbar acessível, timeout, cancelamento, retry seletivo, recuperação de rede/WebGL, Service Worker e revalidação, build versionado, diagnóstico de console, performance adaptativa, vista persistente, atalhos e mensagens específicas de câmera.
+- Validação da estrutura do GLB: glTF Binary 2.0, 30 nós, 30 malhas glTF, 22 materiais, nenhuma animação incorporada e nenhuma referência externa. O arquivo original é mantido.
+
 ## v1.7.0 — Estabilidade da comparação e apresentação institucional
 
 - Correção da deformação ao sair da comparação: o viewport volta à proporção integral, atualiza as matrizes de projeção e conduz a câmera suavemente ao enquadramento original.

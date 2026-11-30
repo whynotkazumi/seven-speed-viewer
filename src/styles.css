@@ -809,3 +809,22 @@ body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .site-loading-screen, .site-loader-content .loading-fragment, .site-error-retry { transition: none !important; animation-duration: 4s !important; }
 }
+
+
+/* v1.8.3 — restrained utility states and no-script notice. */
+.noscript-note {
+  position: fixed; inset: 18px 18px auto; z-index: 10000; max-width: 680px; margin: 0 auto;
+  padding: 16px 18px; border: 1px solid var(--red); background: #101010; color: #fff;
+  font-size: 12px; line-height: 1.6; box-shadow: 0 12px 40px #0005;
+}
+button:disabled, select:disabled { cursor: not-allowed; }
+#loading-progress-bar, #site-loading-progress { transition: width .18s linear; }
+.model-status { min-height: 12px; }
+.toast { overflow-wrap: anywhere; }
+:root.access-reduced-motion .site-loading-screen *,
+:root.access-reduced-motion .model-loading *,
+:root.access-reduced-motion .toast { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

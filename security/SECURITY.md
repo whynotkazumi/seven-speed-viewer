@@ -7,7 +7,7 @@
 - The only user-adjustable controls are enumerated `<select>` values and boolean accessibility/consent switches. Every persisted value is validated against an explicit schema before it is applied.
 - Cookie-consent flags are encrypted with AES-256-GCM through Web Crypto where a secure context and IndexedDB are available. The generated key is non-extractable and held by the browser's IndexedDB implementation. A non-sensitive fallback is used only when that API is unavailable.
 - DOM updates for status messages use `textContent`; there are no HTML injection points or free-text input fields.
-- The development server and the Vercel/Netlify deployment examples set a Content Security Policy, anti-framing, MIME-sniffing, referrer, permissions, and opener-policy headers. HSTS is configured for HTTPS hosting.
+- The development server and the Vercel/Netlify deployment examples set a Content Security Policy, anti-framing, MIME-sniffing, referrer, permissions, and opener-policy headers. `style-src-elem` permits only same-origin stylesheets; `style-src-attr` remains enabled for dynamic CSS properties set by the viewer at runtime. HSTS is configured for HTTPS hosting.
 - The camera permission is restricted to the same origin by `Permissions-Policy`.
 
 ## Limits of a static front-end
@@ -31,4 +31,4 @@ This project has no application API, login, database, checkout, contact form, se
 
 ## Cookie consent storage note
 
-The consent manager always treats essential storage as enabled. Analytics and marketing default to false. The user can grant or reject each category and reopen the panel from the gear menu or footer. No non-essential tag is loaded by this version, even when a category is granted; an actual vendor integration must check the saved category before initializing.
+The consent manager always treats essential storage as enabled. Analytics and marketing default to false. The user can grant or reject each category and reopen the panel from Configurações → Privacidade using the gear menu. The panel is not rendered in the footer. No non-essential tag is loaded by this version, even when a category is granted; an actual vendor integration must check the saved category before initializing.

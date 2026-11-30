@@ -18,6 +18,33 @@
     activated = true;
     window.__sevenSpeedFallbackActive = true;
 
+    /* A aplicação precisa de HTTP(S): nunca tente resolver o GLB a partir de file://. */
+    if (window.location && window.location.protocol === 'file:') {
+      var localLoading = document.getElementById('site-loading-screen');
+      var localSiteError = document.getElementById('site-error-screen');
+      var localTitle = document.getElementById('site-error-title');
+      var localDetail = document.getElementById('site-error-detail');
+      var localRetry = document.getElementById('site-error-retry');
+      var localPanel = document.getElementById('compatibility-fallback');
+      if (localLoading && localLoading.classList) {
+        localLoading.classList.add('is-hiding');
+        window.setTimeout(function () { localLoading.classList.add('hidden'); }, 520);
+      }
+      if (localPanel && localPanel.classList) localPanel.classList.add('hidden');
+      if (localTitle) localTitle.textContent = 'ABERTURA LOCAL NÃO SUPORTADA';
+      if (localDetail) {
+        localDetail.textContent = 'Erro de segurança: esta página não pode carregar o modelo nem criar links para file:/// quando é aberta diretamente como arquivo local. Inicie o servidor na pasta do projeto com “py server.py” e acesse “http://localhost:8080”. Em produção, publique o site usando HTTPS.';
+      }
+      if (localRetry) {
+        localRetry.textContent = 'INICIE O SERVIDOR LOCAL';
+        localRetry.disabled = true;
+        localRetry.setAttribute('aria-disabled', 'true');
+      }
+      if (localSiteError && localSiteError.classList) localSiteError.classList.remove('hidden');
+      dispatchFallbackEvent('file-protocol');
+      return;
+    }
+
     var root = document.documentElement;
     var loading = document.getElementById('model-loading');
     var error = document.getElementById('model-error');
@@ -59,6 +86,14 @@
   }
 
   window.showSevenSpeedFallback = activate;
+
+  if (window.location && window.location.protocol === 'file:') {
+    if (document.readyState === 'loading' && document.addEventListener) {
+      document.addEventListener('DOMContentLoaded', function () { activate('file-protocol'); }, { once: true });
+    } else {
+      activate('file-protocol');
+    }
+  }
 
   if (document.addEventListener) {
     document.addEventListener('click', function (event) {

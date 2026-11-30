@@ -63,6 +63,8 @@ temp/
 captures/
 recordings/
 screenshots/
+!docs/screenshots/
+!docs/screenshots/*.png
 
 # Generated archives and backups
 *.zip
@@ -100,3 +102,5 @@ chromium-profile/
 
 # Keep required project assets tracked. In particular, do not ignore
 # assets/*.glb, assets/*.mp4, logos, favicons or other files used by the site.
+
+.vercel
