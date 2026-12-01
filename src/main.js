@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { assertGLBBuffer, resolveSameOriginModelURL } from './glb-utils.js';
 import { translations, resolveLanguage } from './i18n.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -90,7 +91,7 @@ let accessibilityPreferences = {
   reducedMotion: readBooleanStorage('seven-access-reduced-motion')
 };
 
-const APP_VERSION = '1.8.3';
+const APP_VERSION = '1.9.0';
 const MODEL_URL = './assets/seven-speed-car.glb';
 const ZOOM_MIN = 7.0;
 const ZOOM_MAX = 24.0;
@@ -408,7 +409,6 @@ function applyTheme(preference, persist = true) {
   const resolved = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
   root.dataset.theme = resolved;
   root.dataset.themePreference = preference;
-  root.style.colorScheme = resolved;
   document.querySelectorAll('[data-logo-light][data-logo-dark]').forEach((image) => {
     const target = resolved === 'dark' ? image.dataset.logoDark : image.dataset.logoLight;
     if (target && image.getAttribute('src') !== target) image.setAttribute('src', target);
@@ -1345,10 +1345,7 @@ async function fetchGLBBuffer(url, sequence, attempt = 0) {
       updateModelProgress(buffer.byteLength, total || buffer.byteLength);
     }
     if (sequence !== modelLoadSequence) throw new DOMException('Superseded model load', 'AbortError');
-    const bytes = new Uint8Array(buffer, 0, Math.min(4, buffer.byteLength));
-    if (bytes.length !== 4 || bytes[0] !== 0x67 || bytes[1] !== 0x6c || bytes[2] !== 0x54 || bytes[3] !== 0x46) {
-      throw new Error('GLB signature mismatch');
-    }
+    assertGLBBuffer(buffer);
     return buffer;
   } catch (error) {
     if (timedOut) { const timeoutError = new Error('Model request timed out'); timeoutError.name = 'TimeoutError'; throw timeoutError; }
@@ -1482,7 +1479,7 @@ async function loadModel() {
 
   let modelURL;
   try {
-    modelURL = new URL(MODEL_URL, document.baseURI);
+    modelURL = resolveSameOriginModelURL(MODEL_URL, document.baseURI);
   } catch {
     showModelError(t('modelHttpError'));
     return;
@@ -2588,6 +2585,7 @@ function processCameraFrame(now = performance.now()) {
 }
 
 async function startCamera() {
+  if (window.SEVEN_FEATURES?.trackingEnabled === false) { notify(t('trackingUnavailable')); return; }
   if (cameraRunning || cameraStartPending) return;
   cameraStartPending = true;
   $('#camera-button-label').textContent = t('cameraStarting');
@@ -2751,6 +2749,14 @@ function setupCrossTabSync() {
   if (syncChannel) syncChannel.addEventListener('message', (event) => handleCrossTabMessage(event.data));
   window.addEventListener('storage', (event) => {
     if (!event.key) return;
+    if (event.key === 'seven-theme') applyTheme(readAllowedStorage('seven-theme', VALID_THEMES, 'system'), false);
+    if (event.key === 'seven-language') setLanguagePreference(readAllowedStorage('seven-language', VALID_LANGUAGES, 'auto'), false);
+    if (event.key === 'seven-access-large-text' || event.key === 'seven-access-high-contrast' || event.key === 'seven-access-reduced-motion') {
+      accessibilityPreferences.largeText = readBooleanStorage('seven-access-large-text');
+      accessibilityPreferences.highContrast = readBooleanStorage('seven-access-high-contrast');
+      accessibilityPreferences.reducedMotion = readBooleanStorage('seven-access-reduced-motion');
+      applyAccessibility();
+    }
     if (event.key.startsWith('seven-sync-') && event.newValue) {
       try { handleCrossTabMessage(JSON.parse(event.newValue)); } catch {}
     }

@@ -1,10 +1,12 @@
 {
   "name": "seven-speed-3d-viewer",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "description": "Visualizador 3D da SEVEN SPEED BA com carregamento resiliente, atualização automática e tracking gestual.",
   "scripts": {
-    "start": "python server.py"
+    "start": "python server.py",
+    "test": "node --test tests/*.test.js",
+    "release": "node scripts/bump-version.mjs"
   }
 }

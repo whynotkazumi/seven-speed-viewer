@@ -30,4 +30,8 @@
   document.documentElement.dataset.themePreference = themePreference;
   document.documentElement.lang = language;
   document.documentElement.dataset.languagePreference = languagePreference;
+  const favicon = document.querySelector('#theme-favicon');
+  if (favicon) favicon.setAttribute('href', `./assets/favicon-${theme}.svg`);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#101010' : '#FFFFFF');
 })();

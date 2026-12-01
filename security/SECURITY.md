@@ -3,11 +3,11 @@
 ## Protections implemented in this static viewer
 
 - The camera stream and MediaPipe hand landmarks are processed in the visitor's browser. No camera frames are posted to an application server.
-- Theme, language, camera placement/size, and accessibility options are stored locally. Values are read through allow-lists; arbitrary objects from browser storage are never merged into application state.
+- Theme, language, camera placement/size, performance and accessibility options are stored locally. Theme, language and accessibility preferences are shared across pages and synchronized between tabs. Values are read through allow-lists; arbitrary objects from browser storage are never merged into application state.
 - The only user-adjustable controls are enumerated `<select>` values and boolean accessibility/consent switches. Every persisted value is validated against an explicit schema before it is applied.
 - Cookie-consent flags are encrypted with AES-256-GCM through Web Crypto where a secure context and IndexedDB are available. The generated key is non-extractable and held by the browser's IndexedDB implementation. A non-sensitive fallback is used only when that API is unavailable.
 - DOM updates for status messages use `textContent`; there are no HTML injection points or free-text input fields.
-- The development server and the Vercel/Netlify deployment examples set a Content Security Policy, anti-framing, MIME-sniffing, referrer, permissions, and opener-policy headers. `style-src-elem` permits only same-origin stylesheets; `style-src-attr` remains enabled for dynamic CSS properties set by the viewer at runtime. HSTS is configured for HTTPS hosting.
+- The development server and the Vercel/Netlify deployment examples set a Content Security Policy, anti-framing, MIME-sniffing, referrer, permissions, and opener-policy headers. `style-src-elem` permits only same-origin stylesheets. `style-src-attr` is not relaxed; the public HTML pages contain no inline style blocks or style attributes. Runtime rendering changes use CSSOM properties and are covered by static checks and HTTP smoke tests; a full browser automation run remains part of the release checklist. HSTS is configured for HTTPS hosting.
 - The camera permission is restricted to the same origin by `Permissions-Policy`.
 
 ## Limits of a static front-end

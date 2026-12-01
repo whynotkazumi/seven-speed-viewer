@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF" id="theme-color-meta">
   <meta name="author" content="Seven Speed BA">
-  <meta name="build-version" content="1.8.3">
+  <meta name="build-version" content="1.9.0">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SEVEN SPEED — Visualizador 3D">
+  <meta property="og:description" content="Explore o carro de competição da SEVEN SPEED BA em uma experiência interativa 3D.">
+  <meta property="og:image" content="https://seven-speed-viewer.vercel.app/assets/car-compatibility-poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SEVEN SPEED — Visualizador 3D">
+  <meta name="twitter:description" content="Explore o carro de competição da SEVEN SPEED BA em uma experiência interativa 3D.">
+  <meta name="twitter:image" content="https://seven-speed-viewer.vercel.app/assets/car-compatibility-poster.jpg">
   <meta name="description" content="Explore o modelo 3D do carro da Seven Speed com controle por mouse, toque e gestos das mãos.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>SEVEN SPEED — Visualizador 3D</title>
@@ -14,9 +22,11 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./assets/site.webmanifest">
-  <script src="./src/preferences-init.js?v=1.8.3"></script>
-  <script src="./src/fallback.js?v=1.8.3"></script>
-  <link rel="stylesheet" href="./src/styles.css?v=1.8.3">
+  <script src="./src/preferences-init.js?v=1.9.0"></script>
+  <script src="./src/site-preferences.js?v=1.9.0" defer></script>
+  <script src="./src/fallback.js?v=1.9.0"></script>
+  <script src="./src/feature-flags.js?v=1.9.0" defer></script>
+  <link rel="stylesheet" href="./src/styles.css?v=1.9.0">
   <script type="importmap">
     {
       "imports": {
@@ -357,8 +367,8 @@
   </nav>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <noscript><p class="noscript-note">Este visualizador requer JavaScript para renderizar o modelo 3D e interpretar gestos.</p></noscript>
-  <script src="./src/update-register.js?v=1.8.3" defer></script>
-  <script type="module" src="./src/bootstrap.js?v=1.8.3"></script>
+  <script src="./src/update-register.js?v=1.9.0" defer></script>
+  <script type="module" src="./src/bootstrap.js?v=1.9.0"></script>
   <script nomodule src="./src/legacy-fallback.js"></script>
 </body>
 </html>

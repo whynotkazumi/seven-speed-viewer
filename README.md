@@ -1,6 +1,6 @@
 # SEVEN SPEED BA — Visualizador 3D
 
-**Versão do projeto: 1.8.3**  
+**Versão do projeto: 1.9.0**  
 **Produto:** experiência interativa de apresentação do veículo da SEVEN SPEED BA  
 **Tecnologia principal:** Three.js, GLTFLoader e MediaPipe Tasks Vision
 
@@ -303,7 +303,7 @@ Isso elimina a necessidade normal de pedir ao visitante que limpe cache, cookies
 ### Publicar uma nova versão
 
 1. Atualize os arquivos do projeto.
-2. Atualize a versão em `package.json`, `src/main.js` (`APP_VERSION`), as referências `?v=` do `index.html`/`changelog.html` e o nome `APP_CACHE` em `sw.js`.
+2. Execute `npm run release -- 1.9.1` para atualizar os identificadores técnicos; depois escreva as notas em ambos os changelogs e rode os testes.
 3. Acrescente uma entrada no topo de `CHANGELOG.md` e em `changelog.html`.
 4. Publique novamente a pasta, sem mudar a origem do site.
 5. Ao voltar à página ou na verificação periódica, o navegador encontra a nova versão e substitui o shell.
@@ -346,7 +346,7 @@ A política é mantida nos arquivos:
 - `vercel.json` — Vercel.
 - `netlify.toml` e `_headers` — Netlify.
 
-A CSP separa `style-src-elem 'self'` (folhas de estilo externas) de `style-src-attr 'unsafe-inline'` (necessário atualmente para atualizações dinâmicas de propriedades CSS feitas pelo JavaScript, como largura da barra de progresso). Não há bloco `<style>` ou atributo `style=` inline nos documentos `index.html` e `changelog.html`. O import map tem hash SHA-256 explícito em `script-src`.
+A CSP permite folhas de estilo externas da própria origem (`style-src-elem 'self'`) e não relaxa `style-src-attr`. Os documentos públicos não contêm blocos `<style>` nem atributos `style=`. O import map possui hash SHA-256 explícito em `script-src`.
 
 Outros cabeçalhos incluem `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`.
 
@@ -362,29 +362,74 @@ Por não existir backend, proteções como cookies HttpOnly de sessão, queries 
 
 ---
 
-## 13. As 15 melhorias de qualidade de vida desta revisão
+## 13. Preferências universais e comportamento entre páginas
 
-Esta revisão concentra melhorias pequenas de previsibilidade, recuperação, clareza e suporte ao visitante:
+As preferências do site usam as mesmas chaves de armazenamento em todas as páginas da mesma origem:
 
-1. **Resolução inequívoca do endereço do GLB:** a URL é resolvida a partir da base real da página e só aceita HTTP/HTTPS.
-2. **Validação do conteúdo recebido:** tipo de resposta e assinatura binária `glTF` são conferidos antes do parser.
-3. **Progresso real e acessível:** a transferência em blocos atualiza a barra e o atributo `aria-valuenow` do `progressbar` correto.
-4. **Timeout de rede:** uma requisição longa é abortada após 55 segundos e recebe uma mensagem própria.
-5. **Cancelamento de carregamentos antigos:** ao iniciar nova tentativa, requisições anteriores são abortadas e não podem substituir um modelo mais recente.
-6. **Repetição seletiva:** falhas transitórias de rede/HTTP 5xx recebem uma segunda tentativa com URL de cache-busting; falhas de arquivo inválido não são repetidas cegamente.
-7. **Recuperação de conexão:** eventos `offline`/`online` mostram feedback; ao voltar a conexão, o carregamento pode ser tentado novamente se o modelo estiver indisponível.
-8. **Recuperação do contexto WebGL:** o visualizador observa perda e restauração do contexto e reinicia o carregamento quando o navegador recupera a GPU.
-9. **Versão de build nas requisições principais:** referências versionadas reduzem o risco de misturar HTML novo com módulo antigo.
-10. **Cabeçalhos de revalidação:** servidores de desenvolvimento e configurações de deploy instruem o navegador a consultar a versão publicada.
-11. **Atualização automática via Service Worker:** estratégia network-first, remoção de caches antigos e aplicação da versão nova sem pedir limpeza manual.
-12. **Diagnóstico de console controlado:** `showDevLog()` ativa logs adicionais persistentes; o site não chama `console.clear()`.
-13. **Perfil automático adaptativo:** o modo automático usa informações do dispositivo e observa o frame time para ajustar qualidade gradualmente.
-14. **Última vista lembrada:** ângulo e zoom são gravados localmente com debounce e restaurados na próxima visita.
-15. **Atalhos e erros mais claros:** teclas `R`, `A`, `F`, setas e `+`/`−` facilitam o controle; erros de permissão, ausência ou ocupação da câmera recebem mensagens específicas.
+- `seven-theme`: `system`, `light` ou `dark`;
+- `seven-language`: `auto`, `pt-BR`, `en` ou `es`;
+- `seven-access-large-text`, `seven-access-high-contrast` e `seven-access-reduced-motion`.
 
----
+`src/site-preferences.js` é o controlador compartilhado. O visualizador mantém seus controles completos em Configurações; o changelog apresenta o mesmo conjunto essencial em um diálogo compacto. Alterações são persistidas em `localStorage`, propagadas às outras abas pelo evento `storage` e aplicadas sem recarregar. Para futuras páginas, incluir `src/styles.css`, `src/preferences-init.js` no `<head>` e `src/site-preferences.js` com `defer`; usar os mesmos atributos `data-site-pref-text` e `data-logo-light`/`data-logo-dark` quando aplicável. Não criar chaves paralelas para preferências globais.
 
-## 14. Estrutura do projeto
+## 14. Pipeline de qualidade e release
+
+### Testes locais
+
+```bash
+npm test
+node --check src/main.js
+python -m py_compile server.py
+```
+
+A suíte Node nativa testa a validação estrutural do cabeçalho GLB e a resolução de URLs same-origin. O workflow `.github/workflows/quality.yml` executa esses testes em push e pull request. Isso cobre funções puras e verificações estáticas; não substitui E2E com navegador, câmera física, teste de Service Worker offline nem auditoria axe/Lighthouse.
+
+### Versionamento
+
+O script `scripts/bump-version.mjs` centraliza a atualização do número técnico em `package.json`, metadados e URLs versionadas de `index.html`/`changelog.html`, `APP_VERSION` e nome do cache do Service Worker:
+
+```bash
+npm run release -- 1.9.1
+```
+
+O script não reescreve entradas históricas. Depois dele, incluir as notas da release em `CHANGELOG.md` e `changelog.html`, rodar `npm test` e verificar se não há versões divergentes. A mensagem de commit sugerida pelo script é um auxílio ao mantenedor, não uma operação Git automática.
+
+### Feature flag de tracking
+
+`feature-flags.json` contém `trackingEnabled`. `src/feature-flags.js` carrega o JSON da mesma origem e a ativação da câmera respeita o sinalizador. O padrão local é habilitado caso o JSON esteja indisponível. É uma chave de contingência para desativar a inicialização do tracking sem alterar o código; não é um sistema de configuração remota com autenticação.
+
+## 15. Cache, tamanho do modelo e otimização pendente
+
+O GLB atual permanece com **22.719.012 bytes (~22,7 MB)** e não foi recomprimido nesta release. O arquivo original foi preservado para não arriscar geometria, UVs, materiais calibrados ou aparência do carro sem um pipeline de conversão e comparação visual reproduzível. A redução por Draco/meshopt e KTX2 continua sendo a prioridade de otimização de transferência. Antes de substituir o asset, gerar uma cópia candidata, comparar renderizações lado a lado e testar em Safari/iOS e Android. KTX2 requer transcodificador compatível e um processo de conversão de textura; não basta renomear imagens ou ativar um loader.
+
+O Service Worker agora trata o GLB com **stale-while-revalidate**: se houver uma cópia exata da URL versionada, ela é entregue imediatamente enquanto uma atualização é buscada em segundo plano. A query `?v=<APP_VERSION>` separa versões do modelo e evita revalidar os 22,7 MB em toda visita. A primeira visita à versão ainda precisa transferir o arquivo completo.
+
+## 16. Tracking, segurança de módulos e observabilidade
+
+O `HandLandmarker` e o `requestVideoFrameCallback` já estão integrados. Nesta versão, a inferência ainda roda na main thread; a migração para Worker/OffscreenCanvas permanece pendente porque exige transferência de frames, fallback de compatibilidade e medição de latência em dispositivos reais. A prioridade é não introduzir stutter ou quebrar a câmera atual.
+
+Three.js e MediaPipe são dependências de versões fixadas servidas por CDN. O hash CSP protege o import map, mas não constitui SRI dos módulos carregados dinamicamente. Self-host/bundle dos módulos e verificação dos WASM continuam pendentes; não se deve afirmar que há SRI completo enquanto os arquivos não forem empacotados localmente e verificados.
+
+Não há endpoint de observabilidade nem analytics. Diagnóstico é local e opt-in por `showDevLog()`. Nenhum erro ou frame de câmera é enviado a terceiros pela aplicação. Um coletor remoto só deve ser adicionado mediante consentimento explícito, minimização de dados e documentação de retenção.
+
+## 17. Matriz de suporte e degradação
+
+| Ambiente | Visualização 3D | Câmera/gestos | Comportamento degradado |
+|---|---|---|---|
+| Chrome / Edge desktop atuais | WebGL2 esperado | HTTPS/localhost e permissão | Recursos completos quando GPU/WASM estão disponíveis |
+| Firefox desktop atual | WebGL2 esperado | HTTPS/localhost e permissão | Pode usar delegate CPU se GPU delegate falhar |
+| Safari macOS atual | WebGL2 esperado | Permissão de câmera | Desempenho e limites de memória dependem do dispositivo |
+| Safari iOS atual | WebGL2 sujeito ao dispositivo | HTTPS e gesto explícito para iniciar | Comparação vira alternância; memória/WebGL podem exigir recarregamento |
+| Chrome Android atual | WebGL2 esperado | HTTPS e permissão | Perfil automático reduz resolução/qualidade em hardware modesto |
+| Navegador sem WebGL funcional | Não | Não | Fallback de vídeo, quando disponível |
+
+A tabela é uma matriz-alvo de compatibilidade, não uma certificação de versões específicas. O suporte oficial deve ser fechado após testes físicos e E2E por versão de navegador.
+
+## 18. Compartilhamento institucional
+
+`index.html` e `changelog.html` incluem Open Graph e Twitter Cards usando `assets/car-compatibility-poster.jpg`. Para que os previews funcionem em todas as redes, a publicação deve fornecer uma URL absoluta e pública para a imagem; caminhos relativos são aceitos por alguns crawlers, mas a URL absoluta é mais interoperável.
+
+## 19. Estrutura do projeto
 
 ```text
 seven-speed-viewer/
@@ -402,6 +447,13 @@ seven-speed-viewer/
 │       ├── 03-configuracoes-preferencias.png
 │       └── 04-inspecao-e-gestos.png
 ├── security/SECURITY.md
+├── scripts/
+│   └── bump-version.mjs
+├── tests/
+│   ├── glb-utils.test.js
+│   └── project-invariants.test.js
+├── .github/workflows/quality.yml
+├── feature-flags.json
 ├── src/
 │   ├── bootstrap.js
 │   ├── fallback.js
@@ -409,6 +461,9 @@ seven-speed-viewer/
 │   ├── legacy-fallback.js
 │   ├── main.js
 │   ├── preferences-init.js
+│   ├── site-preferences.js
+│   ├── glb-utils.js
+│   ├── feature-flags.js
 │   ├── styles.css
 │   └── update-register.js
 ├── CHANGELOG.md
@@ -435,13 +490,17 @@ seven-speed-viewer/
 | `src/bootstrap.js` | Inicialização do módulo e acionamento do fallback |
 | `src/fallback.js` | Tela de compatibilidade em vídeo |
 | `src/update-register.js` | Registro e verificação de atualização do Service Worker |
-| `sw.js` | Cache network-first e troca automática do shell |
+| `src/site-preferences.js` | Preferências universais entre páginas e abas |
+| `src/glb-utils.js` | Validação binária do GLB e resolução same-origin de URL |
+| `scripts/bump-version.mjs` | Atualização centralizada da versão técnica |
+| `tests/` | Testes unitários e invariantes do projeto |
+| `sw.js` | Cache do shell com revalidação e GLB stale-while-revalidate versionado |
 | `server.py` | Servidor HTTP local com cabeçalhos de segurança |
 | `changelog.html` / `CHANGELOG.md` | Histórico de versões visual e textual |
 
 ---
 
-## 15. Verificação antes de publicar
+## 20. Verificação antes de publicar
 
 - [ ] `py server.py` inicia sem erro.
 - [ ] `http://localhost:8080` abre a aplicação.

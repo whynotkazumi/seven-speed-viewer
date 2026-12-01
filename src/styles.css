@@ -828,3 +828,29 @@ button:disabled, select:disabled { cursor: not-allowed; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* v1.9.0 — shared site preferences for every public page. */
+.site-preferences-dialog { width:min(520px,calc(100% - 28px)); max-height:min(82dvh,720px); padding:0; border:1px solid var(--line); color:var(--ink); background:var(--panel); box-shadow:0 18px 70px #0005; }
+.site-preferences-dialog::backdrop { background:#0009; backdrop-filter:blur(2px); }
+.site-preferences-dialog .dialog-content { max-height:calc(82dvh - 150px); overflow:auto; padding:2px 25px 20px; }
+.site-preferences-dialog .dialog-header,.site-preferences-dialog .dialog-footer { flex:0 0 auto; }
+.site-preferences-dialog .dialog-setting-row select { color:var(--ink); background:var(--panel); border-color:var(--line); }
+.site-preferences-dialog .dialog-close { color:var(--ink); background:var(--panel); border-color:var(--line); }
+.site-preferences-dialog .settings-group h3 { color:var(--ink); }
+.site-preferences-dialog .check-setting { color:var(--ink); }
+:root.access-large-text { font-size:110%; }
+:root.access-high-contrast { --muted:#333; --line:#777; }
+:root[data-theme="dark"].access-high-contrast { --muted:#e2e2e2; --line:#aaa; }
+:root.access-reduced-motion *, :root.access-reduced-motion *::before, :root.access-reduced-motion *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+
+@media (max-width:850px) {
+  .changelog-page .header-nav { display:flex; position:static; padding:0; background:transparent; border:0; flex-direction:row; align-items:center; gap:10px; }
+  .changelog-page .header-nav .nav-cta { padding:10px 11px; font-size:8px; }
+}
+@media (max-width:420px) {
+  .changelog-page .header-nav .nav-cta { max-width:148px; white-space:normal; text-align:center; line-height:1.35; }
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

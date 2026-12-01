@@ -101,3 +101,25 @@
 - Visualizador 3D dedicado ao modelo GLB do carro da SEVEN SPEED.
 - Controles por mouse, toque e gestos das mãos.
 - Identidade visual da equipe, links institucionais e créditos de desenvolvimento.
+
+
+## [1.9.0] — 2026-11-30
+
+- Preferências universais de tema, idioma e acessibilidade compartilhadas entre visualizador e changelog.
+- Diálogo de configurações do changelog ligado às mesmas chaves locais do site.
+- Cache stale-while-revalidate para o GLB com URL versionada.
+- Validação estrutural do GLB isolada em módulo e coberta por testes Node.
+- Workflow básico de qualidade no GitHub Actions.
+- Script centralizado de atualização de versão sem reescrever entradas históricas.
+- Feature flag same-origin para contingência do tracking.
+- CSP endurecida sem `style-src-attr 'unsafe-inline'`.
+- Metadados Open Graph e Twitter Cards.
+- README atualizado com limitações e roadmap técnico real.
+
+### Dívidas técnicas mantidas explicitamente
+
+- O GLB continua com aproximadamente 22,7 MB; compressão Draco/meshopt + KTX2 exige pipeline e validação visual antes de substituir o asset.
+- Inferência MediaPipe permanece na main thread; Worker/OffscreenCanvas ainda requer teste de compatibilidade e latência.
+- Dependências Three.js/MediaPipe continuam fixadas por versão em CDN; SRI completo dos módulos dinâmicos/WASM requer self-host ou bundle.
+- CI atual cobre testes unitários e verificações estáticas; E2E Playwright, ciclo offline do Service Worker, axe-core e Lighthouse ainda não estão configurados.
+- Não existe telemetria remota; diagnóstico segue local e opt-in.
