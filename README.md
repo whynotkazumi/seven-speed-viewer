@@ -1,6 +1,8 @@
 # SEVEN SPEED BA — Visualizador 3D
 
-**Versão do projeto: 1.9.0**  
+> Release técnica: **v1.10.0** · Atualizado em 30/11/2026
+
+**Versão do projeto: 1.10.0**  
 **Produto:** experiência interativa de apresentação do veículo da SEVEN SPEED BA  
 **Tecnologia principal:** Three.js, GLTFLoader e MediaPipe Tasks Vision
 
@@ -372,37 +374,114 @@ As preferências do site usam as mesmas chaves de armazenamento em todas as pág
 
 `src/site-preferences.js` é o controlador compartilhado. O visualizador mantém seus controles completos em Configurações; o changelog apresenta o mesmo conjunto essencial em um diálogo compacto. Alterações são persistidas em `localStorage`, propagadas às outras abas pelo evento `storage` e aplicadas sem recarregar. Para futuras páginas, incluir `src/styles.css`, `src/preferences-init.js` no `<head>` e `src/site-preferences.js` com `defer`; usar os mesmos atributos `data-site-pref-text` e `data-logo-light`/`data-logo-dark` quando aplicável. Não criar chaves paralelas para preferências globais.
 
-## 14. Pipeline de qualidade e release
+### Dez refinamentos discretos de uso
+
+1. Leitura do fator de zoom em tempo real ao lado dos controles `−` e `+`.
+2. Salvamento local de um ângulo favorito do carro.
+3. Restauração animada do ângulo favorito.
+4. Cópia de um link compartilhável com a perspectiva atual.
+5. Restauração de rotação e zoom a partir do parâmetro `?view=` do link.
+6. Indicador compacto de conexão online/offline no cabeçalho do visualizador.
+7. Resolução de captura da câmera exibida na prévia enquanto o tracking está ativo.
+8. Botões de zoom desabilitados nos limites e durante a ausência do modelo, com estado acessível.
+9. Persistência da última vista ao ocultar a aba e ao sair da página.
+10. Contraste mais claro entre superfícies do tema escuro, com estados distintos de foco, hover, seleção, status, toast, sliders e painel de inspeção.
+
+## 14. Pipeline de qualidade, testes e release
 
 ### Testes locais
 
 ```bash
+npm install
 npm test
-node --check src/main.js
-python -m py_compile server.py
+npm run test:e2e
+npm run test:a11y
+npm run lhci
 ```
 
-A suíte Node nativa testa a validação estrutural do cabeçalho GLB e a resolução de URLs same-origin. O workflow `.github/workflows/quality.yml` executa esses testes em push e pull request. Isso cobre funções puras e verificações estáticas; não substitui E2E com navegador, câmera física, teste de Service Worker offline nem auditoria axe/Lighthouse.
+`npm test` executa os testes nativos do Node e os testes unitários Vitest. Playwright abre Chromium com WebGL habilitado (SwiftShader quando não há GPU física) e verifica montagem da cena por `window.__debug`, protocolo `file:///`, fallback do GLB otimizado para o original, persistência do Service Worker offline e preferências compartilhadas entre visualizador e changelog. O teste de acessibilidade usa `@axe-core/playwright` e falha para violações axe de impacto `serious` ou `critical`.
+
+A suíte de rede cobre GLB válido, 404, HTML disfarçado, assinatura inválida, timeout, retry HTTP 5xx e abortamento. Os testes E2E não substituem uma sessão com webcam física nem verificam a qualidade perceptual do modelo comprimido.
+
+### Playwright e WebGL
+
+`playwright.config.js` configura Chromium com `--enable-webgl`, `--ignore-gpu-blocklist`, `--use-gl=angle`, `--use-angle=swiftshader` e `--enable-unsafe-swiftshader`. Isso permite um teste automatizado em headless, mas a implementação pode variar entre runners; a presença do canvas sozinha não é suficiente. O sinal `window.__debug.modelReady` só fica verdadeiro após o `GLTFLoader` interpretar o GLB e adicionar o modelo à cena. `window.__debug.rendererReady` reporta se o contexto do renderer está disponível e não está perdido.
+
+### axe-core
+
+O teste Playwright executa axe com tags WCAG 2.0/2.1/2.2 A/AA e bloqueia apenas violações de impacto `serious` ou `critical`, conforme o gate solicitado. Avisos de menor impacto continuam aparecendo no relatório, mas não interrompem o pipeline.
+
+### Lighthouse CI e budgets
+
+`lighthouserc.json` mede Performance, Accessibility, Best Practices e SEO em duas execuções. Os limites de recursos estão em `lighthouse-budget.json` e são conectados pela opção `budgetPath`. Os gates de categoria são: Performance ≥ 0,68 (warning), Accessibility ≥ 0,90 (error), Best Practices ≥ 0,90 (error) e SEO ≥ 0,90 (error). Os orçamentos são limites de regressão inicial, a serem recalibrados com dados de CI; não são promessas de score em todos os dispositivos.
+
+### Workflow unificado
+
+`.github/workflows/quality.yml` executa instalação, checagens de sintaxe, testes Node/Vitest, validação estrutural do GLB, Playwright, axe-core e Lighthouse CI em push, pull request e execução manual. Os relatórios de Playwright e Lighthouse são publicados como artifacts do GitHub Actions por 14 dias.
 
 ### Versionamento
 
-O script `scripts/bump-version.mjs` centraliza a atualização do número técnico em `package.json`, metadados e URLs versionadas de `index.html`/`changelog.html`, `APP_VERSION` e nome do cache do Service Worker:
+O script `scripts/bump-version.mjs` centraliza o número técnico em `package.json`, `index.html`, `changelog.html`, `APP_VERSION`, query strings dos recursos, `feature-flags.json` e nome do cache do Service Worker:
 
 ```bash
-npm run release -- 1.9.1
+npm run release -- 1.10.1
 ```
 
-O script não reescreve entradas históricas. Depois dele, incluir as notas da release em `CHANGELOG.md` e `changelog.html`, rodar `npm test` e verificar se não há versões divergentes. A mensagem de commit sugerida pelo script é um auxílio ao mantenedor, não uma operação Git automática.
+Depois, adicionar as notas em `CHANGELOG.md` e `changelog.html`, executar as validações e escolher uma mensagem de commit nova para cada entrega. O script apenas sugere o commit; não executa operações Git.
 
-### Feature flag de tracking
+### Feature flags
 
-`feature-flags.json` contém `trackingEnabled`. `src/feature-flags.js` carrega o JSON da mesma origem e a ativação da câmera respeita o sinalizador. O padrão local é habilitado caso o JSON esteja indisponível. É uma chave de contingência para desativar a inicialização do tracking sem alterar o código; não é um sistema de configuração remota com autenticação.
+`feature-flags.json` mantém `trackingEnabled` e `optimizedModelEnabled`. O tracking continua na main thread conforme a decisão de arquitetura do projeto; não foi criado Worker de inferência. `optimizedModelEnabled` fica desligado até um GLB candidato passar por validação estrutural, renderização comparativa e testes de navegador.
 
-## 15. Cache, tamanho do modelo e otimização pendente
+## 15. Baseline GLB, compressão e rollout
 
-O GLB atual permanece com **22.719.012 bytes (~22,7 MB)** e não foi recomprimido nesta release. O arquivo original foi preservado para não arriscar geometria, UVs, materiais calibrados ou aparência do carro sem um pipeline de conversão e comparação visual reproduzível. A redução por Draco/meshopt e KTX2 continua sendo a prioridade de otimização de transferência. Antes de substituir o asset, gerar uma cópia candidata, comparar renderizações lado a lado e testar em Safari/iOS e Android. KTX2 requer transcodificador compatível e um processo de conversão de textura; não basta renomear imagens ou ativar um loader.
+### Baseline inspecionado antes das alterações
 
-O Service Worker agora trata o GLB com **stale-while-revalidate**: se houver uma cópia exata da URL versionada, ela é entregue imediatamente enquanto uma atualização é buscada em segundo plano. A query `?v=<APP_VERSION>` separa versões do modelo e evita revalidar os 22,7 MB em toda visita. A primeira visita à versão ainda precisa transferir o arquivo completo.
+O relatório `docs/glb-baseline.txt` é a referência do arquivo original `assets/seven-speed-car.glb`. A inspeção estrutural registrou:
+
+| Propriedade | Baseline |
+|---|---:|
+| Tamanho | 22.719.012 bytes (22,72 MB / 21,67 MiB) |
+| Nós | 30 |
+| Malhas | 30 |
+| Primitivas | 31 |
+| Materiais | 22 |
+| Triângulos aproximados | 955.319 |
+| Texturas / imagens | 0 / 0 |
+| Animações embutidas | 0 |
+
+SHA-256 do original: `09a0d21297c552fc03f5a13821dd66bed3766cf10c51156d06362826be9467a8`.
+
+**Nota de rastreabilidade:** o ambiente de preparação não conseguiu resolver `registry.npmjs.org` (erro DNS `EAI_AGAIN`), então `@gltf-transform/cli` não pôde ser instalado nesta sessão. O baseline foi criado antes de modificar o projeto por leitura dos chunks JSON/BIN do GLB v2 e conferência geométrica independente com Trimesh. O relatório declara essa limitação. Com as dependências instaladas, `npm run glb:inspect` também executa o `gltf-transform inspect` oficial e salva Markdown/CSV.
+
+### Pipeline Draco + KTX2 condicional
+
+```bash
+npm install
+npm run glb:inspect
+npm run glb:compress
+npm run glb:validate
+```
+
+`scripts/compress-glb.mjs` executa, nessa ordem: `dedup` → `prune` → `draco --method edgebreaker` → validação estrutural → inspeção CSV. O `seven-speed-car.glb` original nunca é sobrescrito. O candidato é gravado como `assets/seven-speed-car.opt.glb`; os relatórios ficam em `docs/glb-compressed.txt` e `docs/glb-compressed.csv`.
+
+O arquivo inspecionado contém **zero imagens e zero texturas**. Por isso o pipeline atual aplica Draco à geometria e pula UASTC/ETC1S/KTX2. Não há redução de textura possível nesse asset, e incluir Basis Universal sem payload KTX2 só aumentaria o código e o custo de runtime. Se um GLB futuro contiver texturas, o script aplica UASTC aos slots de normal/occlusion/metallic-roughness e ETC1S ao estágio restante, copiando `basis_transcoder.js` e `basis_transcoder.wasm` de Three.js para `assets/basis/`. O carregador chama `KTX2Loader.detectSupport(renderer)` somente se `KHR_texture_basisu` estiver declarado.
+
+Para geometria Draco, o pipeline copia os três arquivos do decoder da mesma versão de Three.js para `assets/draco/`. `DRACOLoader` só é carregado quando `KHR_draco_mesh_compression` estiver presente. Os decoders são servidos pelo próprio domínio, sem CDN.
+
+### Validação e critério de aceitação
+
+O script roda `gltf-transform validate`, gera inspect CSV antes/depois e compara cena, nós, malhas e primitivas. Quantidades de materiais podem diminuir apenas quando recursos não utilizados forem removidos por `prune`; não é permitido criar recursos extras nem perder primitivas usadas. O candidato deve ser aberto e comparado visualmente antes da flag de release ser ativada.
+
+### Rollout com fallback
+
+Os dois arquivos coexistem durante o rollout. O padrão continua sendo o original enquanto `optimizedModelEnabled` estiver `false`. Depois de validado, a flag pode apontar para `assets/seven-speed-car.opt.glb`. `?glb=original` força o GLB original sem depender de localStorage ou da flag; `?glb=optimized` testa o candidato e cai automaticamente para o original se ocorrer 404, falha de transferência, assinatura inválida ou erro de parse. O arquivo original deve permanecer publicado durante pelo menos uma versão completa de observação.
+
+### Cache do modelo
+
+Nesta entrega, como o registry npm não respondeu durante a preparação, `assets/seven-speed-car.opt.glb` ainda não foi gerado e a flag permanece desligada. O carro continua sendo carregado do original. Após instalar as dependências e executar o pipeline, compare o candidato e só então ative `optimizedModelEnabled`.
+
+O Service Worker usa cache-first para o GLB com URL versionada (`?v=<APP_VERSION>`), evitando transferir novamente os 22,7 MB a cada visita. Quando a URL versionada muda, o cache solicita a nova versão; se a rede falhar, uma cópia anterior pode ser usada como fallback offline. O cache do shell é renovado pela versão do Service Worker.
 
 ## 16. Tracking, segurança de módulos e observabilidade
 
@@ -435,12 +514,18 @@ A tabela é uma matriz-alvo de compatibilidade, não uma certificação de vers�
 seven-speed-viewer/
 ├── assets/
 │   ├── seven-speed-car.glb
+│   ├── seven-speed-car.opt.glb (gerado pelo pipeline; ausente até a validação)
+│   ├── draco/ (decoders copiados no build Draco)
+│   ├── basis/ (transcoders somente para modelos KTX2)
 │   ├── seven-speed-logo.png
 │   ├── seven-speed-logo-dark.png
 │   ├── car-compatibility-loop.mp4
 │   ├── car-compatibility-poster.jpg
 │   └── favicon.*, site.webmanifest
 ├── docs/
+│   ├── glb-baseline.txt
+│   ├── glb-baseline.csv (gerado pelo inspect oficial)
+│   ├── glb-compressed.csv (gerado pelo pipeline)
 │   └── screenshots/
 │       ├── 01-visao-geral-desktop.png
 │       ├── 02-visualizador-tela-cheia.png
@@ -448,8 +533,14 @@ seven-speed-viewer/
 │       └── 04-inspecao-e-gestos.png
 ├── security/SECURITY.md
 ├── scripts/
-│   └── bump-version.mjs
+│   ├── bump-version.mjs
+│   ├── compress-glb.mjs
+│   ├── glb-metadata.mjs
+│   ├── inspect-glb.mjs
+│   └── validate-glb.mjs
 ├── tests/
+│   ├── e2e/critical.spec.js
+│   ├── unit/glb-fetch.vitest.test.js
 │   ├── glb-utils.test.js
 │   └── project-invariants.test.js
 ├── .github/workflows/quality.yml
@@ -474,6 +565,9 @@ seven-speed-viewer/
 ├── index.html
 ├── netlify.toml
 ├── package.json
+├── playwright.config.js
+├── lighthouserc.json
+├── lighthouse-budget.json
 ├── server.py
 ├── sw.js
 └── vercel.json
@@ -492,7 +586,11 @@ seven-speed-viewer/
 | `src/update-register.js` | Registro e verificação de atualização do Service Worker |
 | `src/site-preferences.js` | Preferências universais entre páginas e abas |
 | `src/glb-utils.js` | Validação binária do GLB e resolução same-origin de URL |
-| `scripts/bump-version.mjs` | Atualização centralizada da versão técnica |
+| `scripts/bump-version.mjs` | Atualização centralizada da versão técnica
+| `scripts/compress-glb.mjs` | Pipeline Draco e compressão KTX2 condicional
+| `docs/glb-baseline.txt` | Inventário original do GLB antes das alterações
+| `playwright.config.js` | Chromium E2E com WebGL/SwiftShader
+| `lighthouserc.json` / `lighthouse-budget.json` | Auditoria e orçamentos de performance |
 | `tests/` | Testes unitários e invariantes do projeto |
 | `sw.js` | Cache do shell com revalidação e GLB stale-while-revalidate versionado |
 | `server.py` | Servidor HTTP local com cabeçalhos de segurança |
@@ -509,6 +607,9 @@ seven-speed-viewer/
 - [ ] O navegador não apresenta violação de `style-src-elem` em `index.html` ou `changelog.html`.
 - [ ] As páginas não referenciam `file:///`.
 - [ ] `showDevLog()` e `hideDevLog()` funcionam no console.
+- [ ] `npm run test:e2e`, `npm run test:a11y` e `npm run lhci` passam no runner de CI.
+- [ ] O GLB otimizado foi validado com `gltf-transform validate` e comparado visualmente antes de ativar a flag.
+- [ ] `?glb=original` força o arquivo de contingência e `?glb=optimized` testa o candidato com fallback automático.
 - [ ] A câmera solicita permissão somente quando ativada.
 - [ ] As duas vistas, plano de corte, isolamento, cinemática e gestos são testados em navegador real.
 - [ ] A publicação é feita por HTTPS.

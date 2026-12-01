@@ -1,15 +1,52 @@
-name: Quality checks
+name: Seven Speed — Quality gates
 on:
   push:
   pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  static-and-unit:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
-      - run: node --check src/main.js && node --check src/site-preferences.js && node --check src/feature-flags.js
-      - run: python -m py_compile server.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install project tooling
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium for Playwright and Lighthouse
+        run: npx playwright install --with-deps chromium
+      - name: Static syntax and Node tests
+        run: |
+          node --check src/main.js
+          node --check src/site-preferences.js
+          node --check src/feature-flags.js
+          node --check scripts/compress-glb.mjs
+          python -m py_compile server.py
+          npm run test:node
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Validate source GLB with glTF Transform
+        run: npm run glb:validate
+      - name: Playwright WebGL and Service Worker E2E
+        run: npm run test:e2e
+      - name: axe-core accessibility gate
+        run: npm run test:a11y
+      - name: Lighthouse CI performance and quality budgets
+        run: npm run lhci
+      - name: Upload browser and Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seven-speed-quality-reports
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14

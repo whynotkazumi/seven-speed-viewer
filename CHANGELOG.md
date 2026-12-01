@@ -1,5 +1,42 @@
 # SEVEN SPEED — Histórico de versões
 
+## v1.10.0 — Pipeline de assets e gates de qualidade
+
+- Baseline estrutural do GLB original salvo em `docs/glb-baseline.txt`, com inventário de cenas, nós, malhas, primitivas, materiais, extensões, contagem de triângulos, imagens e hash SHA-256.
+- Pipeline `scripts/compress-glb.mjs`: deduplicação, limpeza, compressão Draco, validação e comparação estrutural; KTX2/Basis é condicionado à existência real de texturas.
+- Decoders Draco e Basis preparados para self-host em `assets/draco/` e `assets/basis/`; o loader conecta cada decoder somente quando a extensão correspondente existe.
+- Rollout com `seven-speed-car.glb` original preservado, candidato `seven-speed-car.opt.glb`, flag de ativação e fallback automático; `?glb=original` força a versão original.
+- Playwright com WebGL/SwiftShader, teste de sinal de cena pronta, protocolo `file:///`, Service Worker offline, rollout fallback e preferências compartilhadas entre páginas.
+- axe-core bloqueia violações de acessibilidade de impacto serious/critical; Lighthouse CI recebe thresholds de categoria e budgets de recursos.
+- Workflow GitHub Actions unificado para sintaxe, testes Node/Vitest, validação GLB, Playwright, axe-core e Lighthouse.
+- README reorganizado com o baseline real e as instruções reprodutíveis de inspeção, compressão, validação e publicação.
+- Indicador de zoom, ângulo favorito e link de perspectiva compartilhável; restauração da vista por URL.
+- Indicador online/offline, resolução da prévia da câmera e persistência de vista ao ocultar a aba.
+- Estados de limite de zoom acessíveis e maior diferenciação de contraste/foco/hover no tema escuro.
+- Tracking MediaPipe permanece na main thread conforme solicitado; nenhum Worker de inferência foi introduzido.
+
+## v1.9.0 — Preferências universais e engenharia de publicação
+
+- Preferências universais de tema, idioma e acessibilidade compartilhadas entre visualizador e changelog.
+- Diálogo de configurações do changelog ligado às mesmas chaves locais do site.
+- Cache stale-while-revalidate para o GLB com URL versionada.
+- Validação estrutural do GLB isolada em módulo e coberta por testes Node.
+- Workflow básico de qualidade no GitHub Actions.
+- Script centralizado de atualização de versão sem reescrever entradas históricas.
+- Feature flag same-origin para contingência do tracking.
+- CSP endurecida sem `style-src-attr 'unsafe-inline'`.
+- Metadados Open Graph e Twitter Cards.
+- README atualizado com limitações e roadmap técnico real.
+
+### Dívidas técnicas mantidas explicitamente
+
+- O GLB continua com aproximadamente 22,7 MB; o pipeline Draco foi criado, mas o candidato otimizado ainda não foi gerado nesta sessão por indisponibilidade do registry npm. KTX2 não se aplica ao modelo sem imagens/texturas.
+- Inferência MediaPipe permanece na main thread; Worker/OffscreenCanvas ainda requer teste de compatibilidade e latência.
+- Dependências Three.js/MediaPipe continuam fixadas por versão em CDN; SRI completo dos módulos dinâmicos/WASM requer self-host ou bundle.
+- Naquele release, CI cobria somente testes unitários e verificações estáticas; esta release acrescenta Playwright, axe-core e Lighthouse CI.
+- Não existe telemetria remota; diagnóstico segue local e opt-in.
+
+
 ## v1.8.3 — Robustez de publicação e refinamentos de experiência
 
 - Exibição imediata da página de erro própria quando `index.html` é aberto por `file://`; instruções claras para iniciar `py server.py` e usar `http://localhost:8080` ou HTTPS.
@@ -101,25 +138,3 @@
 - Visualizador 3D dedicado ao modelo GLB do carro da SEVEN SPEED.
 - Controles por mouse, toque e gestos das mãos.
 - Identidade visual da equipe, links institucionais e créditos de desenvolvimento.
-
-
-## [1.9.0] — 2026-11-30
-
-- Preferências universais de tema, idioma e acessibilidade compartilhadas entre visualizador e changelog.
-- Diálogo de configurações do changelog ligado às mesmas chaves locais do site.
-- Cache stale-while-revalidate para o GLB com URL versionada.
-- Validação estrutural do GLB isolada em módulo e coberta por testes Node.
-- Workflow básico de qualidade no GitHub Actions.
-- Script centralizado de atualização de versão sem reescrever entradas históricas.
-- Feature flag same-origin para contingência do tracking.
-- CSP endurecida sem `style-src-attr 'unsafe-inline'`.
-- Metadados Open Graph e Twitter Cards.
-- README atualizado com limitações e roadmap técnico real.
-
-### Dívidas técnicas mantidas explicitamente
-
-- O GLB continua com aproximadamente 22,7 MB; compressão Draco/meshopt + KTX2 exige pipeline e validação visual antes de substituir o asset.
-- Inferência MediaPipe permanece na main thread; Worker/OffscreenCanvas ainda requer teste de compatibilidade e latência.
-- Dependências Three.js/MediaPipe continuam fixadas por versão em CDN; SRI completo dos módulos dinâmicos/WASM requer self-host ou bundle.
-- CI atual cobre testes unitários e verificações estáticas; E2E Playwright, ciclo offline do Service Worker, axe-core e Lighthouse ainda não estão configurados.
-- Não existe telemetria remota; diagnóstico segue local e opt-in.

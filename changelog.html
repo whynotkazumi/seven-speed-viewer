@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
   <meta name="description" content="Histórico de versões do visualizador 3D da SEVEN SPEED BA.">
-  <meta name="build-version" content="1.9.0">
+  <meta name="build-version" content="1.10.0">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SEVEN SPEED — Histórico de versões">
   <meta property="og:description" content="Evolução técnica e atualizações da experiência digital da SEVEN SPEED BA.">
@@ -15,8 +15,8 @@
   <meta name="twitter:description" content="Evolução técnica e atualizações da experiência digital da SEVEN SPEED BA.">
   <meta name="twitter:image" content="https://seven-speed-viewer.vercel.app/assets/car-compatibility-poster.jpg">
   <title>SEVEN SPEED — Histórico de versões</title>
-  <link rel="icon" id="theme-favicon" href="./assets/favicon-dark.svg?v=1.9.0" type="image/svg+xml">
-  <link rel="stylesheet" href="./src/styles.css?v=1.9.0">
+  <link rel="icon" id="theme-favicon" href="./assets/favicon-dark.svg?v=1.10.0" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css?v=1.10.0">
 </head>
 <body class="changelog-page">
   <div class="site-shell">
@@ -51,13 +51,31 @@
 
       <section class="interaction-notes" aria-labelledby="history-heading">
         <div class="notes-heading">
-          <span class="section-index">VERSÕES <span class="eyebrow-slash">/</span> 01—10</span>
+          <span class="section-index">VERSÕES <span class="eyebrow-slash">/</span> 01—11</span>
           <h2 id="history-heading" data-site-pref-text="evolution">Evolução contínua da experiência.</h2>
         </div>
 
         <div class="interaction-methods">
-          <article id="v1-9-0">
+          <article id="v1-10-0">
             <span>01 / VERSÃO ATUAL</span>
+            <h3>v1.10.0 — Pipeline de assets e gates de qualidade</h3>
+            <p>30 novembro 2026</p>
+            <p>— Baseline do GLB original registrado antes das alterações, com SHA-256, inventário de nós, malhas, primitivas, materiais, imagens e triângulos.</p>
+            <p>— Pipeline de compressão com deduplicação, limpeza, Draco, validação estrutural e inspeção CSV antes/depois.</p>
+            <p>— UASTC/ETC1S e Basis são ativados somente em modelos que realmente possuem texturas; o GLB atual não possui imagens embutidas.</p>
+            <p>— Decoders Draco e Basis preparados para hospedagem própria; o carregador detecta as extensões e configura somente o decoder necessário.</p>
+            <p>— Rollout com GLB original preservado, candidato otimizado opcional, fallback automático e parâmetro <code>?glb=original</code>.</p>
+            <p>— Playwright com WebGL/SwiftShader, validação do estado da cena, fallback, protocolo local, Service Worker offline e preferências entre páginas.</p>
+            <p>— axe-core bloqueia violações serious/critical; Lighthouse CI avalia desempenho, acessibilidade, boas práticas, SEO e budgets.</p>
+            <p>— Workflow GitHub Actions unificado para testes, validação GLB, E2E, acessibilidade e performance.</p>
+            <p>— Indicador de zoom, ângulo favorito, link compartilhável da vista e restauração por URL.</p>
+            <p>— Estado online/offline, resolução da prévia da câmera, limites de zoom acessíveis e persistência da última vista.</p>
+            <p>— Contraste e feedback do tema escuro refinados em superfícies, foco, hover, estados selecionados, alertas e ferramentas de inspeção.</p>
+            <p>— O tracking MediaPipe permanece na main thread; nenhuma migração para Worker foi introduzida.</p>
+          </article>
+
+          <article id="v1-9-0">
+            <span>02 / HISTÓRICO</span>
             <h3>v1.9.0 — Preferências universais e engenharia de publicação</h3>
             <p>30 novembro 2026</p>
             <p>— Tema, idioma e acessibilidade passam a utilizar um controlador compartilhado entre visualizador, changelog e páginas futuras, com persistência local e sincronização entre abas.</p>
@@ -73,7 +91,7 @@
           </article>
 
           <article id="v1-8-3">
-            <span data-site-pref-text="current">01 / VERSÃO ATUAL</span>
+            <span>03 / HISTÓRICO</span>
             <h3>v1.8.3 — Robustez de publicação e refinamentos</h3>
             <p>30 novembro 2026</p>
             <p>— Página de erro própria quando a aplicação é aberta por protocolo local; instruções para iniciar o servidor HTTP ou acessar a publicação HTTPS.</p>
@@ -85,7 +103,7 @@
           </article>
 
           <article id="v1-8">
-            <span>02 / HISTÓRICO</span>
+            <span>04 / HISTÓRICO</span>
             <h3>v1.8.2 — Carregamento resiliente e atualização contínua</h3>
             <p>30 novembro 2026</p>
             <p>— O GLB agora é requisitado por uma URL HTTP/HTTPS explícita, validado pela assinatura binária e interpretado a partir do buffer recebido; o navegador não tenta acessar caminhos de arquivo local.</p>
@@ -101,7 +119,7 @@
           </article>
 
           <article id="v1-7">
-            <span>03 / HISTÓRICO</span>
+            <span>05 / HISTÓRICO</span>
             <h3>v1.7.0 — Estabilidade e apresentação refinadas</h3>
             <p>28 novembro 2026</p>
             <p>— Correção do enquadramento ao sair da comparação de vistas, com restauração da proporção e retorno suave à vista original.</p>
@@ -115,7 +133,7 @@
           </article>
 
           <article id="v1-6">
-            <span>04 / HISTÓRICO</span>
+            <span>06 / HISTÓRICO</span>
             <h3>v1.6.0 — Coordenação e visualização avançada</h3>
             <p>28 novembro 2026</p>
             <p>— Sincronização entre abas para tema, idioma, acessibilidade, performance e configurações de câmera.</p>
@@ -129,7 +147,7 @@
           </article>
 
           <article id="v1-5">
-            <span>05 / HISTÓRICO</span>
+            <span>07 / HISTÓRICO</span>
             <h3>v1.5.0 — Inspeção e controle refinados</h3>
             <p>28 novembro 2026</p>
             <p>— Plano de corte X/Y/Z em tempo real sem alterar o GLB.</p>
@@ -139,7 +157,7 @@
           </article>
 
           <article id="v1-4">
-            <span>06 / HISTÓRICO</span>
+            <span>08 / HISTÓRICO</span>
             <h3>v1.4.0 — Controles de inspeção</h3>
             <p>28 novembro 2026</p>
             <p>— Perfis de performance, prévia da câmera ocultável e recarga do modelo.</p>
@@ -148,7 +166,7 @@
           </article>
 
           <article id="v1-3">
-            <span>07 / HISTÓRICO</span>
+            <span>09 / HISTÓRICO</span>
             <h3>v1.3.0 — Refinamento visual e desempenho</h3>
             <p>28 novembro 2026</p>
             <p>— Palco 3D mais compacto e autoenquadramento responsivo.</p>
@@ -158,7 +176,7 @@
           </article>
 
           <article id="v1-2">
-            <span>08 / HISTÓRICO</span>
+            <span>10 / HISTÓRICO</span>
             <h3>v1.2.0 — Cinemática e compatibilidade</h3>
             <p>28 novembro 2026</p>
             <p>— Fallback em vídeo para falhas de WebGL ou do carregamento do Three.js.</p>
@@ -167,7 +185,7 @@
           </article>
 
           <article id="v1-1">
-            <span>09 / HISTÓRICO</span>
+            <span>11 / HISTÓRICO</span>
             <h3>v1.1.0 — Preferências e segurança</h3>
             <p>27 novembro 2026</p>
             <p>— Temas, idiomas e preferências locais persistentes.</p>
@@ -176,7 +194,7 @@
           </article>
 
           <article id="v1-0">
-            <span>09 / PRIMEIRA VERSÃO</span>
+            <span>12 / HISTÓRICO</span>
             <h3>v1.0.0 — Primeira versão Seven Speed</h3>
             <p>26 novembro 2026</p>
             <p>— Visualizador 3D dedicado ao modelo do carro da SEVEN SPEED.</p>
@@ -225,7 +243,7 @@
       </section>
     </div><div class="dialog-footer"><button class="dialog-primary-action" id="site-preferences-close-bottom" type="button" data-site-pref-text="close">FECHAR</button></div>
   </dialog>
-  <script src="./src/site-preferences.js?v=1.9.0" defer></script>
-  <script src="./src/update-register.js?v=1.9.0" defer></script>
+  <script src="./src/site-preferences.js?v=1.10.0" defer></script>
+  <script src="./src/update-register.js?v=1.10.0" defer></script>
 </body>
 </html>

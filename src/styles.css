@@ -854,3 +854,148 @@ button:disabled, select:disabled { cursor: not-allowed; }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+
+/* v1.10 — small interaction refinements and stronger dark-theme feedback. */
+.connection-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+  padding: 4px 6px;
+  border: 1px solid #3d3d3d;
+  color: #b8d9c2;
+  font-size: 7px;
+  letter-spacing: .1em;
+  line-height: 1;
+}
+.connection-state::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #79bd8d; }
+.connection-state.is-offline { border-color: rgba(254,0,2,.45); color: #ff9b9b; }
+.connection-state.is-offline::before { background: var(--red); }
+.zoom-readout { min-width: 37px; color: #aaa; font: 700 9px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; font-variant-numeric: tabular-nums; }
+.mini-tool {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid #414141;
+  color: #c7c7c7;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background-color .16s ease, opacity .16s ease;
+}
+.mini-tool:hover:not(:disabled) { color: #fff; border-color: var(--red); background: #fe000214; }
+.mini-tool:disabled { opacity: .28; cursor: not-allowed; }
+.camera-live small { display: inline-block; margin-left: 5px; color: rgba(255,255,255,.72); font: 600 7px/1 ui-monospace, Consolas, monospace; letter-spacing: .02em; }
+
+/* Dark surfaces are deliberately differentiated instead of using one flat black. */
+:root[data-theme="dark"] {
+  --surface: #101010;
+  --white: #191919;
+  --ink: #F3F3F3;
+  --muted: #B8B8B8;
+  --line: #414141;
+}
+:root[data-theme="dark"] .site-header,
+:root[data-theme="dark"] .control-rail,
+:root[data-theme="dark"] .settings-dialog,
+:root[data-theme="dark"] .mobile-section-nav { background: #181818; border-color: #424242; }
+:root[data-theme="dark"] .intro-copy p,
+:root[data-theme="dark"] .rail-heading p,
+:root[data-theme="dark"] .interaction-methods p,
+:root[data-theme="dark"] .camera-note,
+:root[data-theme="dark"] .settings-note { color: #c0c0c0; }
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .section-index,
+:root[data-theme="dark"] .panel-line-heading { color: #d0d0d0; }
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .setting-row select,
+:root[data-theme="dark"] .dialog-setting-row select,
+:root[data-theme="dark"] .inspection-panel,
+:root[data-theme="dark"] .inspection-part-picker { color: #f2f2f2; background: #202020; border-color: #4a4a4a; }
+:root[data-theme="dark"] .secondary-button:hover,
+:root[data-theme="dark"] .utility-button:hover,
+:root[data-theme="dark"] .icon-button:hover,
+:root[data-theme="dark"] .mini-tool:hover:not(:disabled) { color: #fff; background: #2a1717; border-color: #FE0002; }
+:root[data-theme="dark"] .tracking-panel,
+:root[data-theme="dark"] .camera-settings,
+:root[data-theme="dark"] .gesture-guide,
+:root[data-theme="dark"] .settings-group { border-color: #3e3e3e; }
+:root[data-theme="dark"] .metrics-grid { border-top-color: #414141; }
+:root[data-theme="dark"] .metrics-grid strong,
+:root[data-theme="dark"] .gesture-row strong,
+:root[data-theme="dark"] .settings-group h3,
+:root[data-theme="dark"] .dialog-header h2 { color: #f4f4f4; }
+:root[data-theme="dark"] .metrics-grid small,
+:root[data-theme="dark"] .gesture-row small,
+:root[data-theme="dark"] .settings-group small,
+:root[data-theme="dark"] .settings-note { color: #b8b8b8; }
+:root[data-theme="dark"] .gesture-symbol { color: #f2f2f2; background: #303030; border: 1px solid #4a4a4a; }
+:root[data-theme="dark"] .dialog-header,
+:root[data-theme="dark"] .dialog-footer { border-color: #414141; }
+:root[data-theme="dark"] .dialog-close,
+:root[data-theme="dark"] .dialog-secondary-action,
+:root[data-theme="dark"] .consent-category { color: #f4f4f4; background: #222; border-color: #474747; }
+:root[data-theme="dark"] .consent-category small { color: #bdbdbd; }
+:root[data-theme="dark"] .toast { color: #f7f7f7; background: #1c1c1c; border: 1px solid #444; border-left: 3px solid var(--red); box-shadow: 0 12px 34px rgba(0,0,0,.48); }
+:root[data-theme="dark"] .model-status { color: #c5c5c5; }
+:root[data-theme="dark"] .model-status.ready { color: #c8e8d1; }
+:root[data-theme="dark"] .model-status.ready .status-indicator { background: #83d49c; box-shadow: 0 0 0 3px rgba(131,212,156,.16); }
+:root[data-theme="dark"] .tracking-state.active { color: #ff6f70; }
+:root[data-theme="dark"] .connection-state { color: #c8e8d1; border-color: #42604a; background: #15231a; }
+:root[data-theme="dark"] .connection-state.is-offline { color: #ffaaaa; border-color: #673334; background: #291718; }
+:root[data-theme="dark"] .zoom-readout { color: #c5c5c5; }
+:root[data-theme="dark"] .mini-tool { color: #e2e2e2; border-color: #555; }
+:root[data-theme="dark"] .camera-frame { border-color: #727272; box-shadow: 0 5px 22px rgba(0,0,0,.55); }
+:root[data-theme="dark"] .camera-frame.hand-detected { border-color: #FE0002; box-shadow: 0 0 0 1px rgba(254,0,2,.36), 0 5px 22px rgba(0,0,0,.55); }
+:root[data-theme="dark"] .site-footer { background: #080808; }
+:root[data-theme="dark"] .skip-link:focus { color: #fff; background: #FE0002; }
+:root[data-theme="dark"] ::selection { color: #fff; background: #a90002; }
+
+/* QoL: focus and hover states remain visible against dark surfaces. */
+:root[data-theme="dark"] :focus-visible { outline: 2px solid #ff4547 !important; outline-offset: 3px !important; box-shadow: 0 0 0 1px rgba(255,69,71,.18); }
+:root[data-theme="dark"] input[type="range"] { accent-color: #ff4547; }
+:root[data-theme="dark"] input[type="checkbox"] { accent-color: #FE0002; }
+:root[data-theme="dark"] .viewer-mode-button[aria-pressed="true"] { color: #fff; background: rgba(254,0,2,.18); box-shadow: inset 0 -1px 0 #FE0002; }
+:root[data-theme="dark"] .inspection-panel { background: #171717; border-color: #454545; box-shadow: 0 12px 35px rgba(0,0,0,.4); }
+:root[data-theme="dark"] .inspection-panel-heading,
+:root[data-theme="dark"] .inspection-section { border-color: #414141; }
+:root[data-theme="dark"] .inspection-note,
+:root[data-theme="dark"] .selected-part-label { color: #c1c1c1; }
+:root[data-theme="dark"] .inspection-actions button,
+:root[data-theme="dark"] .inspection-select-mode,
+:root[data-theme="dark"] .inspection-text-action { color: #e8e8e8; border-color: #555; background: #202020; }
+:root[data-theme="dark"] .inspection-actions button:disabled { color: #777; border-color: #363636; }
+:root[data-theme="dark"] .mobile-section-nav { box-shadow: 0 8px 30px rgba(0,0,0,.55); }
+:root[data-theme="dark"] .mobile-section-dot { border-color: #888; }
+:root[data-theme="dark"] .mobile-section-dot.active { border-color: var(--red); background: var(--red); }
+
+/* Ten small refinements: view readout/presets/share, network and camera diagnostics,
+   progress feedback, control states, predictable focus, and reduced-motion behavior. */
+.zoom-readout { user-select: none; }
+.mini-tool:focus-visible, .icon-button:focus-visible, .utility-button:focus-visible { z-index: 2; }
+.connection-state { user-select: none; }
+.model-loading .loading-progress-track[role="progressbar"] { contain: layout paint; }
+.camera-live small { white-space: nowrap; }
+.stage-actions .mini-tool { flex: 0 0 auto; }
+.stage-actions .zoom-readout { flex: 0 0 auto; }
+.stage-actions button[aria-busy="true"] { opacity: .62; pointer-events: none; }
+:root[data-theme="dark"] .site-error-screen,
+:root[data-theme="dark"] .site-error-content { color: #f2f2f2; }
+:root[data-theme="dark"] .site-error-detail,
+:root[data-theme="dark"] .model-error span { color: #c4c4c4; }
+:root[data-theme="dark"] .site-error-retry { background: #FE0002; border-color: #FE0002; color: #fff; }
+html { scrollbar-color: #777 #171717; scrollbar-width: thin; }
+:root[data-theme="dark"] { scrollbar-color: #666 #151515; }
+@media (max-width: 580px) {
+  .stage-actions { justify-content: flex-start; gap: 5px; }
+  .mini-tool { width: 25px; min-width: 25px; min-height: 28px; }
+  .zoom-readout { min-width: 33px; font-size: 8px; }
+  .connection-state { font-size: 6px; padding: 3px 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

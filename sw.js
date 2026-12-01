@@ -1,6 +1,6 @@
-const APP_CACHE = 'seven-speed-shell-v1.9.0';
+const APP_CACHE = 'seven-speed-shell-v1.10.0';
 const CACHE_PREFIX = 'seven-speed-shell-';
-const MODEL_CACHE = 'seven-speed-models-v1';
+const MODEL_CACHE = 'seven-speed-models-v2';
 const CORE_FILES = [
   './', './index.html', './changelog.html', './src/styles.css',
   './src/preferences-init.js', './src/site-preferences.js', './src/glb-utils.js', './src/feature-flags.js', './feature-flags.json',
@@ -11,16 +11,21 @@ const CORE_FILES = [
   './assets/favicon.ico', './assets/site.webmanifest', './assets/car-compatibility-poster.jpg'
 ];
 
-async function updateCache(cache, request) {
+async function cacheResponse(cache, request, response) {
+  if (!response?.ok || !['basic', 'default'].includes(response.type)) return;
+  await cache.put(request, response.clone());
+  const currentURL = new URL(request.url);
+  const keys = await cache.keys();
+  const previousVersions = keys.filter((key) => {
+    const keyURL = new URL(key.url);
+    return keyURL.pathname === currentURL.pathname && keyURL.search !== currentURL.search;
+  });
+  await Promise.all(previousVersions.map((key) => cache.delete(key)));
+}
+
+async function fetchAndCache(cache, request) {
   const response = await fetch(new Request(request, { cache: 'no-store' }));
-  if (response.ok && (response.type === 'basic' || response.type === 'default')) {
-    await cache.put(request, response.clone());
-    if (new URL(request.url).pathname.endsWith('/assets/seven-speed-car.glb')) {
-      const current = new URL(request.url);
-      const oldKeys = await cache.keys();
-      await Promise.all(oldKeys.filter((key) => { const old = new URL(key.url); return old.pathname === current.pathname && old.search !== current.search; }).map((key) => cache.delete(key)));
-    }
-  }
+  await cacheResponse(cache, request, response);
   return response;
 }
 
@@ -28,7 +33,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(APP_CACHE);
     await Promise.all(CORE_FILES.map(async (path) => {
-      try { await updateCache(cache, new Request(path)); } catch { /* Offline shell may be partial. */ }
+      try { await fetchAndCache(cache, new Request(path)); } catch { /* A partial offline shell is still useful. */ }
     }));
     await self.skipWaiting();
   })());
@@ -48,16 +53,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.endsWith('/sw.js')) return;
 
-  if (url.pathname.endsWith('/assets/seven-speed-car.glb')) {
-    const refresh = caches.open(MODEL_CACHE).then((cache) => updateCache(cache, request)).catch(() => null);
-    event.waitUntil(refresh);
+  const isModelAsset = /\/assets\/seven-speed-car(?:\.opt)?\.glb$/.test(url.pathname);
+  if (isModelAsset) {
+    // Cache-first for a versioned GLB URL: a new app release changes ?v= and requests a new asset.
+    // Old query versions are only used as an offline fallback if the current version is absent.
     event.respondWith((async () => {
       const cache = await caches.open(MODEL_CACHE);
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      const response = await refresh;
-      if (response) return response;
-      throw new TypeError('The GLB model is unavailable from network and cache.');
+      const exact = await cache.match(request);
+      if (exact) return exact;
+      try {
+        return await fetchAndCache(cache, request);
+      } catch (error) {
+        const previous = await cache.match(request, { ignoreSearch: true });
+        if (previous) return previous;
+        throw error;
+      }
     })());
     return;
   }
@@ -67,7 +77,7 @@ self.addEventListener('fetch', (event) => {
     try {
       const response = request.mode === 'navigate' ? await fetch(request) : await fetch(new Request(request, { cache: 'no-store' }));
       if (response?.ok && (response.type === 'basic' || response.type === 'default')) {
-        try { await cache.put(request, response.clone()); } catch { /* Network response remains usable. */ }
+        try { await cacheResponse(cache, request, response); } catch { /* Network response stays usable. */ }
       }
       return response;
     } catch (error) {

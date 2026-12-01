@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { assertGLBBuffer, resolveSameOriginModelURL } from './glb-utils.js';
+import { resolveSameOriginModelURL, fetchGLBWithRetry, readGLBJSON } from './glb-utils.js';
 import { translations, resolveLanguage } from './i18n.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -91,8 +91,9 @@ let accessibilityPreferences = {
   reducedMotion: readBooleanStorage('seven-access-reduced-motion')
 };
 
-const APP_VERSION = '1.9.0';
-const MODEL_URL = './assets/seven-speed-car.glb';
+const APP_VERSION = '1.10.0';
+const ORIGINAL_MODEL_URL = './assets/seven-speed-car.glb';
+const OPTIMIZED_MODEL_URL = './assets/seven-speed-car.opt.glb';
 const ZOOM_MIN = 7.0;
 const ZOOM_MAX = 24.0;
 const ZOOM_DEFAULT = 13.4;
@@ -107,6 +108,7 @@ let scene;
 let camera;
 let modelGroup;
 let loadedModel = null;
+let activeModelVariant = 'original';
 let modelReady = false;
 let modelLoadController = null;
 let modelLoadSequence = 0;
@@ -282,7 +284,13 @@ function updateAdaptivePerformance(delta, now = performance.now()) {
 
 function restoreSavedView() {
   try {
-    const saved = JSON.parse(localStorage.getItem('seven-last-view-v1') || 'null');
+    const shared = new URLSearchParams(window.location.search).get('view');
+    let saved = null;
+    if (shared) {
+      const values = shared.split(',').map(Number);
+      if (values.length === 4 && values.every(Number.isFinite)) saved = { rx: values[0], ry: values[1], rz: values[2], zoom: values[3] };
+    }
+    if (!saved) saved = JSON.parse(localStorage.getItem('seven-last-view-v1') || 'null');
     if (!saved || ![saved.rx, saved.ry, saved.rz, saved.zoom].every(Number.isFinite)) return false;
     rx = targetRx = THREE.MathUtils.clamp(saved.rx, -Math.PI * 0.9, Math.PI * 0.9);
     ry = targetRy = THREE.MathUtils.euclideanModulo(saved.ry, Math.PI * 2);
@@ -290,6 +298,47 @@ function restoreSavedView() {
     zoom = targetZoom = THREE.MathUtils.clamp(saved.zoom, ZOOM_MIN, ZOOM_MAX);
     return true;
   } catch { return false; }
+}
+
+function getViewSnapshot() {
+  return { rx: targetRx, ry: targetRy, rz: targetRz, zoom: targetZoom, savedAt: Date.now() };
+}
+
+function saveFavoriteView() {
+  try {
+    localStorage.setItem('seven-favorite-view-v1', JSON.stringify(getViewSnapshot()));
+    $('#restore-view-preset').disabled = false;
+    notify(t('viewPresetSaved'));
+  } catch { notify(t('viewLinkFailed')); }
+}
+
+function restoreFavoriteView() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('seven-favorite-view-v1') || 'null');
+    if (!saved || ![saved.rx, saved.ry, saved.rz, saved.zoom].every(Number.isFinite)) return;
+    animateViewTo(saved, 850);
+    notify(t('viewPresetRestored'));
+  } catch { /* Ignore malformed local preferences. */ }
+}
+
+async function copyCurrentViewLink() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('view', [targetRx, targetRy, targetRz, targetZoom].map((value) => value.toFixed(4)).join(','));
+  try {
+    await navigator.clipboard.writeText(url.href);
+    notify(t('viewLinkCopied'));
+  } catch {
+    notify(t('viewLinkFailed'));
+  }
+}
+
+function updateConnectionState() {
+  const badge = $('#connection-state');
+  if (!badge) return;
+  const online = navigator.onLine !== false;
+  badge.textContent = online ? t('connectionOnline') : t('connectionOffline');
+  badge.classList.toggle('is-offline', !online);
+  badge.setAttribute('aria-label', online ? t('connectionOnline') : t('connectionOffline'));
 }
 
 function persistCurrentView() {
@@ -1066,10 +1115,12 @@ function updateZoomControls() {
   const selectedZoom = compareMode && !compareSync && activeCompareSide === 1 ? secondaryTargetZoom : targetZoom;
   const atNearLimit = selectedZoom <= ZOOM_MIN + 0.015;
   const atFarLimit = selectedZoom >= ZOOM_MAX - 0.015;
-  zoomIn.disabled = atNearLimit;
-  zoomOut.disabled = atFarLimit;
-  zoomIn.setAttribute('aria-disabled', String(atNearLimit));
-  zoomOut.setAttribute('aria-disabled', String(atFarLimit));
+  zoomIn.disabled = !modelReady || atNearLimit;
+  zoomOut.disabled = !modelReady || atFarLimit;
+  zoomIn.setAttribute('aria-disabled', String(zoomIn.disabled));
+  zoomOut.setAttribute('aria-disabled', String(zoomOut.disabled));
+  const readout = $('#zoom-readout');
+  if (readout) readout.textContent = `${(ZOOM_DEFAULT / selectedZoom).toFixed(1).replace('.', ',')}×`;
 }
 
 function restoreHighlightedMesh() {
@@ -1296,66 +1347,6 @@ function updateModelProgress(loaded, total = 0) {
   }
 }
 
-async function fetchGLBBuffer(url, sequence, attempt = 0) {
-  const controller = new AbortController();
-  modelLoadController = controller;
-  let timedOut = false;
-  const timeout = window.setTimeout(() => { timedOut = true; controller.abort(); }, 55000);
-  try {
-    const response = await fetch(url.href, {
-      method: 'GET',
-      mode: 'same-origin',
-      credentials: 'same-origin',
-      cache: attempt ? 'reload' : 'no-cache',
-      signal: controller.signal,
-      headers: { 'Accept': 'model/gltf-binary, application/octet-stream;q=0.9, */*;q=0.2' }
-    });
-    if (!response.ok) {
-      const httpError = new Error(`HTTP ${response.status}`);
-      httpError.status = response.status;
-      throw httpError;
-    }
-    const contentType = (response.headers.get('content-type') || '').toLowerCase();
-    if (contentType.includes('text/html') || contentType.includes('application/json')) {
-      throw new Error('Server returned a document instead of a GLB');
-    }
-    const total = Number(response.headers.get('content-length') || 0);
-    let buffer;
-    if (response.body && typeof response.body.getReader === 'function') {
-      const reader = response.body.getReader();
-      const chunks = [];
-      let received = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (sequence !== modelLoadSequence) {
-          await reader.cancel().catch(() => {});
-          throw new DOMException('Superseded model load', 'AbortError');
-        }
-        chunks.push(value);
-        received += value.byteLength;
-        updateModelProgress(received, total);
-      }
-      const merged = new Uint8Array(received);
-      let offset = 0;
-      for (const chunk of chunks) { merged.set(chunk, offset); offset += chunk.byteLength; }
-      buffer = merged.buffer;
-    } else {
-      buffer = await response.arrayBuffer();
-      updateModelProgress(buffer.byteLength, total || buffer.byteLength);
-    }
-    if (sequence !== modelLoadSequence) throw new DOMException('Superseded model load', 'AbortError');
-    assertGLBBuffer(buffer);
-    return buffer;
-  } catch (error) {
-    if (timedOut) { const timeoutError = new Error('Model request timed out'); timeoutError.name = 'TimeoutError'; throw timeoutError; }
-    throw error;
-  } finally {
-    window.clearTimeout(timeout);
-    if (modelLoadController === controller) modelLoadController = null;
-  }
-}
-
 function disposeLoadedGLTF(gltf) {
   const sceneToDispose = gltf?.scene;
   if (!sceneToDispose) return;
@@ -1441,15 +1432,60 @@ function handleLoadedGLTF(gltf, sequence) {
   notify(t('modelReady'));
 }
 
+async function createConfiguredGLTFLoader(buffer) {
+  const documentJSON = readGLBJSON(buffer);
+  const extensions = new Set([...(documentJSON.extensionsUsed || []), ...(documentJSON.extensionsRequired || [])]);
+  const loader = new GLTFLoader();
+  const decoderResources = [];
+
+  if (extensions.has('KHR_draco_mesh_compression')) {
+    const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+    const draco = new DRACOLoader();
+    draco.setDecoderPath(new URL('./assets/draco/', document.baseURI).href);
+    loader.setDRACOLoader(draco);
+    decoderResources.push(draco);
+  }
+
+  if (extensions.has('KHR_texture_basisu')) {
+    const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
+    const ktx2 = new KTX2Loader();
+    ktx2.setTranscoderPath(new URL('./assets/basis/', document.baseURI).href);
+    ktx2.detectSupport(renderer);
+    loader.setKTX2Loader(ktx2);
+    decoderResources.push(ktx2);
+  }
+
+  return {
+    loader,
+    dispose() { decoderResources.forEach((resource) => resource.dispose?.()); }
+  };
+}
+
+function modelCandidates() {
+  const mode = new URLSearchParams(window.location.search).get('glb');
+  if (mode === 'original') return [ORIGINAL_MODEL_URL];
+  const features = window.SEVEN_FEATURES || {};
+  if (mode === 'optimized' || features.optimizedModelEnabled === true) {
+    return [OPTIMIZED_MODEL_URL, ORIGINAL_MODEL_URL];
+  }
+  return [ORIGINAL_MODEL_URL];
+}
+
 async function loadModel() {
   const sequence = ++modelLoadSequence;
-  window.sevenSpeedDebug?.('model-load-start', { version: APP_VERSION, source: MODEL_URL });
   modelLoadController?.abort();
+  const controller = new AbortController();
+  modelLoadController = controller;
+  window.sevenSpeedDebug?.('model-load-start', { version: APP_VERSION });
+
   if (loadedModel) {
     if (secondaryModel && secondaryModelGroup) secondaryModelGroup.remove(secondaryModel);
     secondaryModel = null;
     restoreHighlightedMesh();
-    modelMeshes.forEach(({ mesh, secondaryMesh, initialVisible }) => { mesh.visible = initialVisible; if (secondaryMesh) secondaryMesh.visible = initialVisible; });
+    modelMeshes.forEach(({ mesh, secondaryMesh, initialVisible }) => {
+      mesh.visible = initialVisible;
+      if (secondaryMesh) secondaryMesh.visible = initialVisible;
+    });
     isolationActive = false;
     applyClippingToMaterials(false);
     modelMeshes = [];
@@ -1477,65 +1513,83 @@ async function loadModel() {
   updateModelProgress(0, 0);
   setModelStatus('loadingModel');
 
-  let modelURL;
   try {
-    modelURL = resolveSameOriginModelURL(MODEL_URL, document.baseURI);
-  } catch {
-    showModelError(t('modelHttpError'));
-    return;
-  }
-  if (!['http:', 'https:'].includes(modelURL.protocol)) {
-    showModelError(t('modelNeedsHttp'));
-    return;
-  }
-  modelURL.searchParams.set('v', APP_VERSION);
-  const resourceBase = new URL('.', modelURL).href;
-  const loader = new GLTFLoader();
-  let buffer;
-  let lastError = null;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const requestURL = new URL(modelURL.href);
-      if (attempt) requestURL.searchParams.set('retry', String(Date.now()));
-      buffer = await fetchGLBBuffer(requestURL, sequence, attempt);
-      lastError = null;
-      break;
-    } catch (error) {
-      if (sequence !== modelLoadSequence || error?.name === 'AbortError') return;
-      lastError = error;
-      const retryable = error?.name === 'TypeError' || Number(error?.status) >= 500;
-      if (attempt === 0 && retryable) {
-        loadingDetail.textContent = t('modelRetrying');
-        if (siteLoadingDetail) siteLoadingDetail.textContent = t('modelRetrying');
-        await new Promise((resolve) => window.setTimeout(resolve, 450));
+    await (window.sevenFeaturesReady || Promise.resolve());
+    const candidates = modelCandidates();
+    let lastError = null;
+
+    for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex += 1) {
+      const candidatePath = candidates[candidateIndex];
+      let modelURL;
+      try {
+        modelURL = resolveSameOriginModelURL(candidatePath, document.baseURI);
+        modelURL.searchParams.set('v', APP_VERSION);
+      } catch (error) {
+        lastError = error;
         continue;
       }
-      break;
-    }
-  }
 
-  if (sequence !== modelLoadSequence) return;
-  if (!buffer) {
-    const message = lastError?.name === 'TimeoutError' || lastError?.name === 'AbortError'
+      try {
+        loadingDetail.textContent = candidatePath === OPTIMIZED_MODEL_URL
+          ? t('loadingOptimizedModel') || 'Carregando modelo otimizado…'
+          : t('modelLoadingDetail');
+        const buffer = await fetchGLBWithRetry(modelURL, {
+          signal: controller.signal,
+          retries: 1,
+          retryDelayMs: 450,
+          timeoutMs: 55_000,
+          onProgress: (loaded, total) => updateModelProgress(loaded, total)
+        });
+
+        if (sequence !== modelLoadSequence) return;
+        updateModelProgress(buffer.byteLength, buffer.byteLength);
+        const configured = await createConfiguredGLTFLoader(buffer);
+        try {
+          const resourceBase = new URL('.', modelURL).href;
+          const gltf = await new Promise((resolve, reject) => configured.loader.parse(buffer, resourceBase, resolve, reject));
+          if (sequence !== modelLoadSequence) {
+            disposeLoadedGLTF(gltf);
+            return;
+          }
+          activeModelVariant = candidatePath === OPTIMIZED_MODEL_URL ? 'optimized' : 'original';
+          handleLoadedGLTF(gltf, sequence);
+          window.sevenSpeedDebug?.('model-source-selected', { variant: activeModelVariant, bytes: buffer.byteLength });
+          return;
+        } finally {
+          configured.dispose();
+        }
+      } catch (error) {
+        if (sequence !== modelLoadSequence || controller.signal.aborted || error?.name === 'AbortError') return;
+        lastError = error;
+        if (candidatePath === OPTIMIZED_MODEL_URL && candidates[candidateIndex + 1] === ORIGINAL_MODEL_URL) {
+          window.sevenSpeedDebug?.('optimized-model-fallback', { reason: String(error?.message || error) });
+          console.warn('[SEVEN SPEED] Modelo otimizado indisponível; usando GLB original.', error);
+          updateModelProgress(0, 0);
+          continue;
+        }
+        break;
+      }
+    }
+
+    if (sequence !== modelLoadSequence || controller.signal.aborted) return;
+    const message = lastError?.name === 'TimeoutError'
       ? t('modelTimeout')
       : lastError?.message?.includes('signature') || lastError?.message?.includes('document')
         ? t('modelInvalid')
         : Number(lastError?.status) === 404 ? t('modelHttpError') : t('modelErrorDescription');
-    window.sevenSpeedDebug?.('model-load-failed', { message: String(lastError?.message || lastError), status: lastError?.status || 0 });
-    console.error('[SEVEN SPEED] GLB fetch failed:', lastError);
+    window.sevenSpeedDebug?.('model-load-failed', {
+      message: String(lastError?.message || lastError),
+      status: lastError?.status || 0
+    });
+    console.error('[SEVEN SPEED] GLB load failed:', lastError);
     showModelError(message);
-    return;
-  }
-
-  updateModelProgress(buffer.byteLength, buffer.byteLength);
-  try {
-    const gltf = await new Promise((resolve, reject) => loader.parse(buffer, resourceBase, resolve, reject));
-    if (sequence !== modelLoadSequence) { disposeLoadedGLTF(gltf); return; }
-    handleLoadedGLTF(gltf, sequence);
   } catch (error) {
-    if (sequence !== modelLoadSequence) return;
-    console.error('[SEVEN SPEED] GLB parse failed:', error);
-    showModelError(t('modelInvalid'));
+    if (error?.name !== 'AbortError') {
+      console.error('[SEVEN SPEED] Unexpected model load failure:', error);
+      showModelError(t('modelErrorDescription'));
+    }
+  } finally {
+    if (modelLoadController === controller) modelLoadController = null;
   }
 }
 
@@ -2617,6 +2671,8 @@ async function startCamera() {
     hasCameraResult = false;
     cameraRunning = true;
     window.sevenSpeedDebug?.('camera-started', { width: video.videoWidth, height: video.videoHeight });
+    const cameraResolutionLabel = $('#camera-resolution-indicator');
+    if (cameraResolutionLabel) cameraResolutionLabel.textContent = `${video.videoWidth}×${video.videoHeight}`;
     lastDetectedVideoTime = -1;
     lastDetectionTimestamp = 0;
     lastCameraInferenceAt = 0;
@@ -2880,6 +2936,14 @@ function showConsoleMessage() {
       if (!window.__sevenSpeedDebugLogs) return;
       console.debug('[SEVEN SPEED]', String(eventName).slice(0, 100), details ?? '');
     };
+    window.__debug = Object.freeze({
+      get modelReady() { return modelReady; },
+      get rendererReady() { try { return Boolean(renderer && renderer.getContext() && !renderer.getContext().isContextLost()); } catch { return false; } },
+      get meshCount() { return modelMeshes.length; },
+      get modelVariant() { return activeModelVariant; },
+      get compareMode() { return compareMode; },
+      get version() { return APP_VERSION; }
+    });
     console.log('%cIiih, tá querendo ver o que aqui? Sai pra lá.', 'color:#FE0002;font-size:16px;font-weight:800;letter-spacing:.04em;padding:8px 0;');
     console.info('Para habilitar diagnósticos persistentes, execute showDevLog() no console.');
   } catch { /* Console APIs may be restricted. */ }
@@ -2918,6 +2982,11 @@ function bindUI() {
   $('#rail-reset').addEventListener('click', resetView);
   $('#zoom-in').addEventListener('click', () => zoomBy(-0.8));
   $('#zoom-out').addEventListener('click', () => zoomBy(0.8));
+  $('#save-view-preset').addEventListener('click', saveFavoriteView);
+  $('#restore-view-preset').addEventListener('click', restoreFavoriteView);
+  $('#copy-view-link').addEventListener('click', copyCurrentViewLink);
+  $('#restore-view-preset').disabled = (() => { try { return !localStorage.getItem('seven-favorite-view-v1'); } catch { return true; } })();
+  updateConnectionState();
   $('#fullscreen').addEventListener('click', () => toggleFullscreen($('#viewer-frame'), 'viewer'));
   $('#fullscreen-view').addEventListener('click', () => toggleFullscreen(viewport, 'model'));
   const fullscreenExitHint = $('#fullscreen-escape-hint');
@@ -3074,12 +3143,14 @@ function boot() {
     window.dispatchEvent(new CustomEvent('seven-speed:webgl-failed', { detail: { message: String(error?.message || '') } }));
     if (!window.__sevenSpeedFallbackActive) showModelError(t('modelErrorDescription'));
   }
-  window.addEventListener('offline', () => notify(t('offlineNotice')));
+  window.addEventListener('offline', () => { updateConnectionState(); notify(t('offlineNotice')); });
   window.addEventListener('online', () => {
+    updateConnectionState();
     notify(t('onlineNotice'));
     if (!modelReady && !modelError.classList.contains('hidden')) loadModel();
   });
   window.addEventListener('pagehide', persistCurrentView);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persistCurrentView(); });
   window.addEventListener('beforeunload', () => {
     modelLoadController?.abort();
     window.clearTimeout(viewSaveTimer);

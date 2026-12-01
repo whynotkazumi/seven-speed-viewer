@@ -1,0 +1,131 @@
+SEVEN SPEED BA — GLB BASELINE INSPECTION
+========================================
+Reference file: assets/seven-speed-car.glb
+Inspection date: 2026-11-30
+File size: 22,719,012 bytes (22.72 MB decimal / 21.67 MiB)
+SHA-256: `09a0d21297c552fc03f5a13821dd66bed3766cf10c51156d06362826be9467a8`.
+
+IMPORTANT TOOLING NOTE
+----------------------
+The baseline was captured BEFORE any model or source changes. The environment
+could not install @gltf-transform/cli because registry.npmjs.org DNS resolution
+returned EAI_AGAIN. Therefore this file is an independent structural inspection
+of the actual GLB (GLB v2 JSON/BIN chunks + accessor/bufferView metadata, with
+Trimesh used as a second geometry reader); it is NOT falsely represented as the
+stdout of `gltf-transform inspect`.
+
+To append the official CLI inspection when the package registry is reachable:
+  npx --yes @gltf-transform/cli inspect assets/seven-speed-car.glb --format md
+  npx --yes @gltf-transform/cli inspect assets/seven-speed-car.glb --format csv
+
+CONTAINER / GLB HEADER
+---------------------
+Container: GLB (magic bytes: `glTF`)
+GLB version: 2
+Declared file length: 22,719,012 bytes (matches actual length)
+Asset generator: Khronos glTF Blender I/O v5.0.21
+Asset version: glTF 2.0
+JSON chunk: 34,084 bytes
+BIN chunk: 22,684,900 bytes
+Buffer views: 116
+Accessors: 116
+Buffers: 1
+Scenes: 1
+Nodes: 30
+Meshes: 30
+Mesh primitives: 31
+Materials: 22
+Textures: 0
+Images: 0
+Animations: 0
+
+EXTENSIONS
+----------
+Extensions used:
+  - KHR_materials_clearcoat
+  - KHR_materials_specular
+Extensions required: none
+
+GEOMETRY
+--------
+All 31 primitives use TRIANGLES (mode 4).
+Summed POSITION accessor counts (per primitive; shared data may be counted more than once): 534,763
+Summed index counts: 2,865,957
+Triangle count from index accessors: approximately 955,319
+Trimesh independent geometry count: 31 Trimesh objects
+Trimesh independent face count: 955,319
+
+Per-mesh primitive inventory (vertices / indices / triangles):
+  00 Plane.047                 15,046 /   73,134 / 24,378
+  01 Plane.048                 12,529 /   58,656 / 19,552
+     primitive 2                  226 /      939 /    313
+  02 Plane.049                 21,674 /  109,722 / 36,574
+  03 Plane.051                 13,034 /   58,020 / 19,340
+  04 Plane.059                    848 /    2,448 /    816
+  05 Plane.061                    546 /    1,962 /    654
+  06 Plane.062                  2,002 /   10,380 /  3,460
+  07 Plane.063                199,968 /1,121,616 /373,872
+  08 Plane.064                  2,002 /   10,380 /  3,460
+  09 Plane.068                  2,002 /   10,380 /  3,460
+  10 Plane.069                199,968 /1,121,616 /373,872
+  11 Plane.070                  2,002 /   10,380 /  3,460
+  12 Plane.071                 10,858 /   47,244 / 15,748
+  13 Plane.072                  2,003 /   10,380 /  3,460
+  14 Plane.073                  7,243 /   28,680 /  9,560
+  15 Plane.076                    551 /    1,992 /    664
+  16 Plane.077                  1,358 /    6,528 /  2,176
+  17 Plane.078                 10,858 /   47,244 / 15,748
+  18 Plane.079                  2,003 /   10,380 /  3,460
+  19 Plane.080                  2,003 /   10,380 /  3,460
+  20 Plane.082                  2,003 /   10,380 /  3,460
+  21 Plane.085                    551 /    1,992 /    664
+  22 Plane.088                  3,365 /   17,976 /  5,992
+  23 Plane.094                  1,358 /    6,528 /  2,176
+  24 Plane.095                    546 /    1,962 /    654
+  25 Rolamento ceramica         3,348 /   12,732 /  4,244
+  26 Rolamento ceramica.001     3,348 /   12,732 /  4,244
+  27 Rolamento ceramica.002     3,348 /   12,732 /  4,244
+  28 Rolamento ceramica.003     3,348 /   12,732 /  4,244
+  29 Frontwing_N2026            4,824 /   23,730 /  7,910
+
+MATERIAL INVENTORY
+------------------
+  00 D AXLE PLASTIC MATERIAL
+  01 Material.006
+  02 VISEIRA BLACK PROCEDURAL
+  03 White Procedural Halo
+  04 White Procedural car
+  05 Material.001
+  06 Material.008
+  07 Aluminio .005
+  08 Procedural Transparent Texture .007
+  09 Aluminio .017
+  10 Procedural Transparent Texture .011
+  11 Procedural Transparent Texture .013
+  12 Aluminio .022
+  13 T AXLE PLASTIC MATERIAL
+  14 calots
+  15 procedural ceramic
+  16 Procedural Transparent Texture .009
+  17 Aluminio .012
+  18 Procedural ceramic
+  19 Material.010
+  20 Paint_-_Enamel_Glossy_(White)
+  21 Steel_-_Satin
+
+TEXTURE / IMAGE SIZE AUDIT
+--------------------------
+Images: 0
+Textures: 0
+Embedded image dimensions checked: not applicable (there are no image payloads).
+Oversized images (>2048 px): none present.
+KTX2/UASTC/ETC1S: NOT APPLICABLE to this baseline file. There are no image textures to convert. Adding KTX2Loader and a Basis transcoder to this version would add runtime code and decoder assets without compressing any current data. The compression pipeline added for this project therefore applies Draco to geometry and automatically skips KTX2 unless a future GLB actually contains textures.
+
+BASELINE CONCLUSION
+-------------------
+The 22.72 MB source model is geometry-heavy, not texture-heavy. It contains
+approximately 955k triangles, 30 nodes, 30 mesh objects, 31 primitives and 22
+materials, with no images or textures. Draco is the relevant first compression
+step. `dedup` and `prune` are still run before compression; structural comparison
+must retain the 30 nodes, the 30 meshes, the 31 primitives (unless a demonstrably
+unused primitive is pruned), and the 22 active materials.

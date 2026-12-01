@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF" id="theme-color-meta">
   <meta name="author" content="Seven Speed BA">
-  <meta name="build-version" content="1.9.0">
+  <meta name="build-version" content="1.10.0">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SEVEN SPEED — Visualizador 3D">
   <meta property="og:description" content="Explore o carro de competição da SEVEN SPEED BA em uma experiência interativa 3D.">
@@ -22,11 +22,11 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./assets/site.webmanifest">
-  <script src="./src/preferences-init.js?v=1.9.0"></script>
-  <script src="./src/site-preferences.js?v=1.9.0" defer></script>
-  <script src="./src/fallback.js?v=1.9.0"></script>
-  <script src="./src/feature-flags.js?v=1.9.0" defer></script>
-  <link rel="stylesheet" href="./src/styles.css?v=1.9.0">
+  <script src="./src/preferences-init.js?v=1.10.0"></script>
+  <script src="./src/site-preferences.js?v=1.10.0" defer></script>
+  <script src="./src/fallback.js?v=1.10.0"></script>
+  <script src="./src/feature-flags.js?v=1.10.0" defer></script>
+  <link rel="stylesheet" href="./src/styles.css?v=1.10.0">
   <script type="importmap">
     {
       "imports": {
@@ -102,7 +102,7 @@
       <section class="experience-section" id="experience-section" aria-label="Visualizador 3D do carro Seven Speed" data-i18n-aria="experienceLabel">
         <div class="viewer-frame" id="viewer-frame">
           <div class="viewer-topbar">
-            <div class="viewer-label"><span class="live-dot"></span><span data-i18n="visualization">VISUALIZAÇÃO 3D</span></div>
+            <div class="viewer-label"><span class="live-dot"></span><span data-i18n="visualization">VISUALIZAÇÃO 3D</span><span class="connection-state" id="connection-state" role="status" aria-live="polite">ONLINE</span></div>
             <div class="viewer-topbar-right">
               <div class="model-status" id="model-status" role="status" aria-live="polite"><span class="status-indicator"></span> <span data-i18n="loadingModel">CARREGANDO MODELO</span></div>
               <div class="viewer-mode-tools">
@@ -145,7 +145,7 @@
             <div id="camera-frame" class="camera-frame cam-br cam-normal hidden" aria-label="Pré-visualização da câmera" data-i18n-aria="cameraPreview">
               <video id="webcam" autoplay muted playsinline></video>
               <canvas id="hand-debug"></canvas>
-              <span class="camera-live"><i></i> <span data-i18n="tracking">TRACKING</span></span>
+              <span class="camera-live"><i></i> <span data-i18n="tracking">TRACKING</span><small id="camera-resolution-indicator">—</small></span>
             </div>
             <div class="viewport-hint" id="viewport-hint"><span data-i18n="dragToRotate">ARRASTE PARA GIRAR</span> <span>·</span> <span data-i18n="scrollToZoom">SCROLL PARA APROXIMAR</span></div>
             <canvas id="orientation-gizmo" class="orientation-gizmo" width="112" height="96" tabindex="0" role="button" aria-label="Indicador de orientação. Clique em um eixo para alinhar a vista." data-i18n-aria="gizmoHelp"></canvas>
@@ -180,7 +180,11 @@
             <div class="stage-actions" aria-label="Controles de câmera do modelo" data-i18n-aria="modelControls">
               <button id="zoom-out" class="icon-button" type="button" aria-label="Afastar modelo" title="Afastar" data-i18n-aria="zoomOut" data-i18n-title="zoomOut">−</button>
               <button id="zoom-in" class="icon-button" type="button" aria-label="Aproximar modelo" title="Aproximar" data-i18n-aria="zoomIn" data-i18n-title="zoomIn">+</button>
+              <span class="zoom-readout" id="zoom-readout" aria-live="polite">1,0×</span>
               <span class="action-divider"></span>
+              <button id="save-view-preset" class="mini-tool" type="button" title="Salvar ângulo favorito" aria-label="Salvar ângulo favorito" data-i18n-title="saveViewPreset" data-i18n-aria="saveViewPreset">☆</button>
+              <button id="restore-view-preset" class="mini-tool" type="button" title="Restaurar ângulo favorito" aria-label="Restaurar ângulo favorito" data-i18n-title="restoreViewPreset" data-i18n-aria="restoreViewPreset" disabled>↺</button>
+              <button id="copy-view-link" class="mini-tool" type="button" title="Copiar link desta vista" aria-label="Copiar link desta vista" data-i18n-title="copyViewLink" data-i18n-aria="copyViewLink">↗</button>
               <button id="reset-view" class="utility-button" type="button" data-i18n="reposition">REPOSICIONAR</button>
               <button id="reload-model" class="utility-button" type="button" data-i18n="reloadModel">RECARREGAR MODELO</button>
               <button id="fullscreen" class="utility-button" type="button" aria-label="Tela cheia com controles" data-i18n="fullscreenAll">TELA CHEIA</button>
@@ -367,8 +371,8 @@
   </nav>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <noscript><p class="noscript-note">Este visualizador requer JavaScript para renderizar o modelo 3D e interpretar gestos.</p></noscript>
-  <script src="./src/update-register.js?v=1.9.0" defer></script>
-  <script type="module" src="./src/bootstrap.js?v=1.9.0"></script>
+  <script src="./src/update-register.js?v=1.10.0" defer></script>
+  <script type="module" src="./src/bootstrap.js?v=1.10.0"></script>
   <script nomodule src="./src/legacy-fallback.js"></script>
 </body>
 </html>

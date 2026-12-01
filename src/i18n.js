@@ -90,3 +90,14 @@ Object.assign(translations.es, {
   inspect: 'INSPECCIONAR', inspectionTools: 'Herramientas de inspección del modelo', inspectionToolsTitle: 'HERRAMIENTAS DE INSPECCIÓN', closeInspection: 'Cerrar panel', sectionPlane: 'PLANO DE CORTE', cutAxis: 'Eje', cutPosition: 'Posición del corte', resetCut: 'QUITAR CORTE', isolatePart: 'AISLAR UNA PIEZA', selectPartHint: 'Elija una pieza de la lista o active la selección y haga clic directamente en el modelo.', selectPart: 'Seleccionar pieza…', pickOnModel: 'SELECCIONAR EN EL MODELO', pickModeActive: 'HAGA CLIC EN UNA PIEZA', noPartSelected: 'Ninguna pieza seleccionada', selectedPart: 'Pieza seleccionada', isolateSelected: 'AISLAR SELECCIONADA', showAllParts: 'MOSTRAR TODAS', partOption: 'Pieza', partSelectionEnabled: 'Selección activa: haga clic en una pieza del modelo.', partSelectionDisabled: 'Selección desactivada.', partIsolated: 'Pieza aislada.', allPartsVisible: 'Todas las piezas están visibles.', selectPartFirst: 'Seleccione una pieza antes de aislarla.', showCameraPreview: 'Mostrar vista previa de la cámara', reloadModel: 'RECARGAR MODELO', consoleNotice: 'Vaya, ¿qué intenta ver aquí? Siga adelante.',
   creditIntegrityWarning: 'No se encontró el crédito técnico. La interfaz seguirá funcionando.'
 });
+
+// v1.10 — micro QoL labels shared by the viewer and future pages.
+Object.assign(translations['pt-BR'], {
+  connectionOnline: 'ONLINE', connectionOffline: 'OFFLINE', saveViewPreset: 'Salvar ângulo favorito', restoreViewPreset: 'Restaurar ângulo favorito', copyViewLink: 'Copiar link desta vista', viewPresetSaved: 'Ângulo favorito salvo neste dispositivo.', viewPresetRestored: 'Ângulo favorito restaurado.', viewLinkCopied: 'Link desta perspectiva copiado.', viewLinkFailed: 'Não foi possível copiar o link nesta sessão.', loadingOptimizedModel: 'Carregando modelo otimizado…', zoomFactor: 'Fator de aproximação'
+});
+Object.assign(translations.en, {
+  connectionOnline: 'ONLINE', connectionOffline: 'OFFLINE', saveViewPreset: 'Save favorite angle', restoreViewPreset: 'Restore favorite angle', copyViewLink: 'Copy link to this view', viewPresetSaved: 'Favorite angle saved on this device.', viewPresetRestored: 'Favorite angle restored.', viewLinkCopied: 'View link copied.', viewLinkFailed: 'The link could not be copied in this session.', loadingOptimizedModel: 'Loading optimized model…', zoomFactor: 'Zoom factor'
+});
+Object.assign(translations.es, {
+  connectionOnline: 'EN LÍNEA', connectionOffline: 'SIN CONEXIÓN', saveViewPreset: 'Guardar ángulo favorito', restoreViewPreset: 'Restaurar ángulo favorito', copyViewLink: 'Copiar enlace de esta vista', viewPresetSaved: 'Ángulo favorito guardado en este dispositivo.', viewPresetRestored: 'Ángulo favorito restaurado.', viewLinkCopied: 'Enlace de la vista copiado.', viewLinkFailed: 'No se pudo copiar el enlace en esta sesión.', loadingOptimizedModel: 'Cargando modelo optimizado…', zoomFactor: 'Factor de zoom'
+});

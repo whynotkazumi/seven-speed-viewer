@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/",
+    "resourceSizes": [
+      { "resourceType": "script", "budget": 1800 },
+      { "resourceType": "image", "budget": 900 },
+      { "resourceType": "total", "budget": 27000 }
+    ],
+    "resourceCounts": [
+      { "resourceType": "script", "budget": 24 },
+      { "resourceType": "image", "budget": 20 }
+    ]
+  }
+]

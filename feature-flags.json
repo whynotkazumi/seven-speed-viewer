@@ -1,4 +1,7 @@
 {
   "trackingEnabled": true,
+  "optimizedModelEnabled": false,
+  "optimizedModelFile": "assets/seven-speed-car.opt.glb",
+  "optimizedModelVersion": null,
   "updatedAt": "2026-11-30"
 }
