@@ -302,14 +302,6 @@ O registro do Service Worker está em `src/update-register.js`; a estratégia de
 
 Isso elimina a necessidade normal de pedir ao visitante que limpe cache, cookies ou armazenamento. A atualização depende de a hospedagem publicar os novos arquivos na mesma origem e de o navegador conseguir consultar o servidor. Uma aba offline não pode receber uma versão que ainda não baixou.
 
-### Publicar uma nova versão
-
-1. Atualize os arquivos do projeto.
-2. Execute `npm run release -- 1.9.1` para atualizar os identificadores técnicos; depois escreva as notas em ambos os changelogs e rode os testes.
-3. Acrescente uma entrada no topo de `CHANGELOG.md` e em `changelog.html`.
-4. Publique novamente a pasta, sem mudar a origem do site.
-5. Ao voltar à página ou na verificação periódica, o navegador encontra a nova versão e substitui o shell.
-
 ---
 
 ## 11. Console de desenvolvimento
@@ -639,42 +631,3 @@ A experiência apresenta a SEVEN SPEED BA e seu projeto de engenharia.
 Tecnologia de visualização 3D e interação gestual desenvolvidas por **Mauro Reis Filho · whynotkazumi**.
 
 **SEVEN SPEED BA — GO BEYOND THE SPEED!**
-
-
-## Refinamentos finais da versão 1.10.0
-
-A versão pública permanece **1.10.0**. Esta revisão interna não cria uma nova versão de produto. Para distribuir os arquivos alterados sem depender da limpeza manual do cache, o nome do cache do Service Worker foi atualizado para a revisão interna `r2`, e as referências estáticas do HTML usam o identificador `1.10.0-r2`.
-
-### Controles rápidos
-
-- Vistas frontal, lateral e superior com transição de câmera existente.
-- Retorno independente ao zoom padrão.
-- Alternância da grade do ambiente sem modificar o modelo GLB.
-- Cópia local de diagnóstico técnico com versão, conectividade, viewport, DPR, WebGL2 e perfil de desempenho. O diagnóstico não é enviado a nenhum servidor.
-- Indicador de progresso de leitura e botão de retorno ao topo.
-- Persistência da última vista permanece local; não há links de perspectiva nem parâmetros `?view=`.
-- Os comandos de ângulo favorito, restauração de ângulo salvo e compartilhamento/restauração de perspectiva por URL foram removidos.
-
-### Refinamentos de interface e acessibilidade
-
-1. Contorno de foco consistente em controles interativos.
-2. Alvos de toque ampliados em telas pequenas.
-3. Feedback de pressão nos botões.
-4. Estados desabilitados com contraste explícito.
-5. Destaque de seleção de texto alinhado à paleta.
-6. Scrollbar estável para evitar deslocamento lateral do layout.
-7. Scroll padding para navegação por âncoras.
-8. Contenção de overscroll em diálogos e página.
-9. Altura do visualizador adaptada à viewport dinâmica mobile.
-10. Transições suaves nos painéis e no status do modelo.
-11. Indicador de modelo carregado com halo sutil.
-12. Toasts com acento vermelho discreto.
-13. Scrollbar fina no painel de configurações.
-14. Respeito reforçado a `prefers-reduced-motion`.
-15. Ajustes específicos para touch e telas ultrawide.
-
-O tema escuro recebeu superfícies diferenciadas para painel, campos, controles, métricas, ícones e ferramentas de inspeção. A cor vermelha continua reservada para foco, ações e estados ativos.
-
-### Estado de validação
-
-Os testes Node nativos podem ser executados com `npm run test:node`. Os gates Vitest, Playwright/WebGL, axe-core, Lighthouse e a compressão Draco dependem da instalação das dependências de desenvolvimento. O pipeline está definido em `package.json` e `.github/workflows/quality.yml`; não se deve considerar esses gates aprovados até sua execução em ambiente com registry npm e Chromium disponíveis.
