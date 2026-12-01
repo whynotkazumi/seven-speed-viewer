@@ -284,13 +284,7 @@ function updateAdaptivePerformance(delta, now = performance.now()) {
 
 function restoreSavedView() {
   try {
-    const shared = new URLSearchParams(window.location.search).get('view');
-    let saved = null;
-    if (shared) {
-      const values = shared.split(',').map(Number);
-      if (values.length === 4 && values.every(Number.isFinite)) saved = { rx: values[0], ry: values[1], rz: values[2], zoom: values[3] };
-    }
-    if (!saved) saved = JSON.parse(localStorage.getItem('seven-last-view-v1') || 'null');
+    const saved = JSON.parse(localStorage.getItem('seven-last-view-v1') || 'null');
     if (!saved || ![saved.rx, saved.ry, saved.rz, saved.zoom].every(Number.isFinite)) return false;
     rx = targetRx = THREE.MathUtils.clamp(saved.rx, -Math.PI * 0.9, Math.PI * 0.9);
     ry = targetRy = THREE.MathUtils.euclideanModulo(saved.ry, Math.PI * 2);
@@ -300,36 +294,21 @@ function restoreSavedView() {
   } catch { return false; }
 }
 
-function getViewSnapshot() {
-  return { rx: targetRx, ry: targetRy, rz: targetRz, zoom: targetZoom, savedAt: Date.now() };
-}
-
-function saveFavoriteView() {
-  try {
-    localStorage.setItem('seven-favorite-view-v1', JSON.stringify(getViewSnapshot()));
-    $('#restore-view-preset').disabled = false;
-    notify(t('viewPresetSaved'));
-  } catch { notify(t('viewLinkFailed')); }
-}
-
-function restoreFavoriteView() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('seven-favorite-view-v1') || 'null');
-    if (!saved || ![saved.rx, saved.ry, saved.rz, saved.zoom].every(Number.isFinite)) return;
-    animateViewTo(saved, 850);
-    notify(t('viewPresetRestored'));
-  } catch { /* Ignore malformed local preferences. */ }
-}
-
-async function copyCurrentViewLink() {
-  const url = new URL(window.location.href);
-  url.searchParams.set('view', [targetRx, targetRy, targetRz, targetZoom].map((value) => value.toFixed(4)).join(','));
-  try {
-    await navigator.clipboard.writeText(url.href);
-    notify(t('viewLinkCopied'));
-  } catch {
-    notify(t('viewLinkFailed'));
-  }
+async function copyDiagnostics() {
+  const info = {
+    appVersion: APP_VERSION,
+    online: navigator.onLine !== false,
+    language: currentLanguage,
+    theme: document.documentElement.dataset.theme || 'system',
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+    devicePixelRatio: window.devicePixelRatio || 1,
+    webgl2: (() => { try { return Boolean(document.createElement('canvas').getContext('webgl2')); } catch { return false; } })(),
+    modelLoaded: modelReady,
+    performanceProfile: activePerformanceMode,
+    userAgent: navigator.userAgent
+  };
+  try { await navigator.clipboard.writeText(JSON.stringify(info, null, 2)); notify(t('diagnosticsCopied')); }
+  catch { notify(t('diagnosticsUnavailable')); }
 }
 
 function updateConnectionState() {
@@ -2971,6 +2950,19 @@ function setCameraPreviewVisible(visible) {
 }
 
 function bindUI() {
+  const progress = $('#reading-progress');
+  const topButton = $('#back-to-top');
+  const updateScrollChrome = () => {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+    if (progress) progress.value = ratio * 100;
+    topButton?.classList.toggle('visible', window.scrollY > 520);
+  };
+  window.addEventListener('scroll', updateScrollChrome, { passive: true });
+  window.addEventListener('resize', updateScrollChrome, { passive: true });
+  updateScrollChrome();
+  topButton?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: root.classList.contains('access-reduced-motion') ? 'auto' : 'smooth' }));
+
   initPreferenceControls();
   initCookieConsent();
   setupCrossTabSync();
@@ -2982,10 +2974,12 @@ function bindUI() {
   $('#rail-reset').addEventListener('click', resetView);
   $('#zoom-in').addEventListener('click', () => zoomBy(-0.8));
   $('#zoom-out').addEventListener('click', () => zoomBy(0.8));
-  $('#save-view-preset').addEventListener('click', saveFavoriteView);
-  $('#restore-view-preset').addEventListener('click', restoreFavoriteView);
-  $('#copy-view-link').addEventListener('click', copyCurrentViewLink);
-  $('#restore-view-preset').disabled = (() => { try { return !localStorage.getItem('seven-favorite-view-v1'); } catch { return true; } })();
+  $('#quick-view-front').addEventListener('click', () => alignViewToAxis('Z', 1));
+  $('#quick-view-side').addEventListener('click', () => alignViewToAxis('X', 1));
+  $('#quick-view-top').addEventListener('click', () => alignViewToAxis('Y', 1));
+  $('#zoom-reset').addEventListener('click', () => { markUserInteraction(); adjustZoom(ZOOM_DEFAULT - targetZoom); updateZoomControls(); notify(t('zoomReset')); });
+  $('#grid-toggle').addEventListener('click', () => { if (!gridHelper) return; gridHelper.visible = !gridHelper.visible; $('#grid-toggle').setAttribute('aria-pressed', String(gridHelper.visible)); notify(gridHelper.visible ? t('gridShown') : t('gridHidden')); });
+  $('#copy-diagnostics').addEventListener('click', copyDiagnostics);
   updateConnectionState();
   $('#fullscreen').addEventListener('click', () => toggleFullscreen($('#viewer-frame'), 'viewer'));
   $('#fullscreen-view').addEventListener('click', () => toggleFullscreen(viewport, 'model'));

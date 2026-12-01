@@ -93,11 +93,11 @@ Object.assign(translations.es, {
 
 // v1.10 — micro QoL labels shared by the viewer and future pages.
 Object.assign(translations['pt-BR'], {
-  connectionOnline: 'ONLINE', connectionOffline: 'OFFLINE', saveViewPreset: 'Salvar ângulo favorito', restoreViewPreset: 'Restaurar ângulo favorito', copyViewLink: 'Copiar link desta vista', viewPresetSaved: 'Ângulo favorito salvo neste dispositivo.', viewPresetRestored: 'Ângulo favorito restaurado.', viewLinkCopied: 'Link desta perspectiva copiado.', viewLinkFailed: 'Não foi possível copiar o link nesta sessão.', loadingOptimizedModel: 'Carregando modelo otimizado…', zoomFactor: 'Fator de aproximação'
+  connectionOnline: 'ONLINE', connectionOffline: 'OFFLINE', loadingOptimizedModel: 'Carregando modelo otimizado…', zoomFactor: 'Fator de aproximação', zoomReset: 'Zoom restaurado.', gridShown: 'Grade ativada.', gridHidden: 'Grade ocultada.', diagnosticsCopied: 'Diagnóstico técnico copiado.', diagnosticsUnavailable: 'Não foi possível copiar o diagnóstico.'
 });
 Object.assign(translations.en, {
-  connectionOnline: 'ONLINE', connectionOffline: 'OFFLINE', saveViewPreset: 'Save favorite angle', restoreViewPreset: 'Restore favorite angle', copyViewLink: 'Copy link to this view', viewPresetSaved: 'Favorite angle saved on this device.', viewPresetRestored: 'Favorite angle restored.', viewLinkCopied: 'View link copied.', viewLinkFailed: 'The link could not be copied in this session.', loadingOptimizedModel: 'Loading optimized model…', zoomFactor: 'Zoom factor'
+  connectionOnline: 'ONLINE', connectionOffline: 'OFFLINE', loadingOptimizedModel: 'Loading optimized model…', zoomFactor: 'Zoom factor', zoomReset: 'Zoom reset.', gridShown: 'Grid enabled.', gridHidden: 'Grid hidden.', diagnosticsCopied: 'Technical diagnostics copied.', diagnosticsUnavailable: 'Could not copy diagnostics.'
 });
 Object.assign(translations.es, {
-  connectionOnline: 'EN LÍNEA', connectionOffline: 'SIN CONEXIÓN', saveViewPreset: 'Guardar ángulo favorito', restoreViewPreset: 'Restaurar ángulo favorito', copyViewLink: 'Copiar enlace de esta vista', viewPresetSaved: 'Ángulo favorito guardado en este dispositivo.', viewPresetRestored: 'Ángulo favorito restaurado.', viewLinkCopied: 'Enlace de la vista copiado.', viewLinkFailed: 'No se pudo copiar el enlace en esta sesión.', loadingOptimizedModel: 'Cargando modelo optimizado…', zoomFactor: 'Factor de zoom'
+  connectionOnline: 'EN LÍNEA', connectionOffline: 'SIN CONEXIÓN', loadingOptimizedModel: 'Cargando modelo optimizado…', zoomFactor: 'Factor de zoom', zoomReset: 'Zoom restablecido.', gridShown: 'Cuadrícula activada.', gridHidden: 'Cuadrícula oculta.', diagnosticsCopied: 'Diagnóstico técnico copiado.', diagnosticsUnavailable: 'No se pudo copiar el diagnóstico.'
 });

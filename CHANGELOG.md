@@ -10,9 +10,12 @@
 - axe-core bloqueia violações de acessibilidade de impacto serious/critical; Lighthouse CI recebe thresholds de categoria e budgets de recursos.
 - Workflow GitHub Actions unificado para sintaxe, testes Node/Vitest, validação GLB, Playwright, axe-core e Lighthouse.
 - README reorganizado com o baseline real e as instruções reprodutíveis de inspeção, compressão, validação e publicação.
-- Indicador de zoom, ângulo favorito e link de perspectiva compartilhável; restauração da vista por URL.
-- Indicador online/offline, resolução da prévia da câmera e persistência de vista ao ocultar a aba.
-- Estados de limite de zoom acessíveis e maior diferenciação de contraste/foco/hover no tema escuro.
+- Indicador de zoom, alinhamento rápido frontal/lateral/superior e retorno independente ao zoom padrão.
+- Controles para alternar a grade do ambiente e copiar um diagnóstico técnico local, sem incluir dados pessoais.
+- Indicador online/offline, resolução da prévia da câmera e persistência local da última vista, sem parâmetros de perspectiva compartilhados.
+- Refinamentos de foco, alvos touch, estados desabilitados, leitura de progresso, retorno ao topo, feedback de status, scroll, diálogos e contraste do tema escuro.
+- Removidos os controles de ângulo favorito, restauração de ângulo salvo e compartilhamento/restauração de perspectiva por URL.
+- A revisão permanece identificada como v1.10.0; o cache do shell usa revisão interna r2 para distribuir os arquivos atualizados sem alterar a versão pública.
 - Tracking MediaPipe permanece na main thread conforme solicitado; nenhum Worker de inferência foi introduzido.
 
 ## v1.9.0 — Preferências universais e engenharia de publicação

@@ -22,11 +22,11 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./assets/site.webmanifest">
-  <script src="./src/preferences-init.js?v=1.10.0"></script>
-  <script src="./src/site-preferences.js?v=1.10.0" defer></script>
-  <script src="./src/fallback.js?v=1.10.0"></script>
-  <script src="./src/feature-flags.js?v=1.10.0" defer></script>
-  <link rel="stylesheet" href="./src/styles.css?v=1.10.0">
+  <script src="./src/preferences-init.js?v=1.10.0-r2"></script>
+  <script src="./src/site-preferences.js?v=1.10.0-r2" defer></script>
+  <script src="./src/fallback.js?v=1.10.0-r2"></script>
+  <script src="./src/feature-flags.js?v=1.10.0-r2" defer></script>
+  <link rel="stylesheet" href="./src/styles.css?v=1.10.0-r2">
   <script type="importmap">
     {
       "imports": {
@@ -182,9 +182,14 @@
               <button id="zoom-in" class="icon-button" type="button" aria-label="Aproximar modelo" title="Aproximar" data-i18n-aria="zoomIn" data-i18n-title="zoomIn">+</button>
               <span class="zoom-readout" id="zoom-readout" aria-live="polite">1,0×</span>
               <span class="action-divider"></span>
-              <button id="save-view-preset" class="mini-tool" type="button" title="Salvar ângulo favorito" aria-label="Salvar ângulo favorito" data-i18n-title="saveViewPreset" data-i18n-aria="saveViewPreset">☆</button>
-              <button id="restore-view-preset" class="mini-tool" type="button" title="Restaurar ângulo favorito" aria-label="Restaurar ângulo favorito" data-i18n-title="restoreViewPreset" data-i18n-aria="restoreViewPreset" disabled>↺</button>
-              <button id="copy-view-link" class="mini-tool" type="button" title="Copiar link desta vista" aria-label="Copiar link desta vista" data-i18n-title="copyViewLink" data-i18n-aria="copyViewLink">↗</button>
+              <div class="quick-view-group" role="group" aria-label="Vistas rápidas">
+                <button id="quick-view-front" class="mini-tool" type="button" title="Vista frontal" aria-label="Vista frontal">F</button>
+                <button id="quick-view-side" class="mini-tool" type="button" title="Vista lateral" aria-label="Vista lateral">L</button>
+                <button id="quick-view-top" class="mini-tool" type="button" title="Vista superior" aria-label="Vista superior">T</button>
+              </div>
+              <button id="zoom-reset" class="mini-tool" type="button" title="Zoom padrão" aria-label="Restaurar zoom">1:1</button>
+              <button id="grid-toggle" class="mini-tool" type="button" title="Alternar grade" aria-label="Alternar grade" aria-pressed="true">▦</button>
+              <button id="copy-diagnostics" class="mini-tool" type="button" title="Copiar diagnóstico técnico" aria-label="Copiar diagnóstico técnico">ⓘ</button>
               <button id="reset-view" class="utility-button" type="button" data-i18n="reposition">REPOSICIONAR</button>
               <button id="reload-model" class="utility-button" type="button" data-i18n="reloadModel">RECARREGAR MODELO</button>
               <button id="fullscreen" class="utility-button" type="button" aria-label="Tela cheia com controles" data-i18n="fullscreenAll">TELA CHEIA</button>
@@ -369,10 +374,12 @@
     <button type="button" class="mobile-section-dot" data-section-target="experience-section" aria-label="Visualizador" data-i18n-aria="viewerSection"></button>
     <button type="button" class="mobile-section-dot" data-section-target="interaction-notes" aria-label="Como interagir" data-i18n-aria="interactionSection"></button>
   </nav>
+  <progress class="reading-progress" id="reading-progress" max="100" value="0" aria-label="Progresso de leitura"></progress>
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <noscript><p class="noscript-note">Este visualizador requer JavaScript para renderizar o modelo 3D e interpretar gestos.</p></noscript>
-  <script src="./src/update-register.js?v=1.10.0" defer></script>
-  <script type="module" src="./src/bootstrap.js?v=1.10.0"></script>
+  <script src="./src/update-register.js?v=1.10.0-r2" defer></script>
+  <script type="module" src="./src/bootstrap.js?v=1.10.0-r2"></script>
   <script nomodule src="./src/legacy-fallback.js"></script>
 </body>
 </html>

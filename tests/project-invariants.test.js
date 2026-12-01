@@ -60,11 +60,28 @@ test('release version is consistent across HTML, application and Service Worker'
   assert.ok(html.includes(`<meta name="build-version" content="${pkg.version}">`));
   assert.ok(changelog.includes(`<meta name="build-version" content="${pkg.version}">`));
   assert.ok(main.includes(`const APP_VERSION = '${pkg.version}';`));
-  assert.ok(sw.includes(`seven-speed-shell-v${pkg.version}`));
+  assert.ok(sw.includes(`seven-speed-shell-v${pkg.version}-r2`));
 });
 
 test('original GLB is the active rollout fallback until compression is reviewed', () => {
   const flags = JSON.parse(fs.readFileSync('feature-flags.json', 'utf8'));
   assert.equal(flags.optimizedModelEnabled, false);
   assert.equal(fs.existsSync('assets/seven-speed-car.glb'), true);
+});
+
+
+test('v1.10.0 removes saved-angle and shared-view-link controls', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const main = fs.readFileSync('src/main.js', 'utf8');
+  assert.doesNotMatch(html, /save-view-preset|restore-view-preset|copy-view-link/);
+  assert.doesNotMatch(main, /function saveFavoriteView|function restoreFavoriteView|function copyCurrentViewLink/);
+  assert.doesNotMatch(main, /searchParams\.get\('view'\)/);
+  assert.doesNotMatch(fs.readFileSync('src/i18n.js', 'utf8'), /saveViewPreset|restoreViewPreset|copyViewLink|viewPresetSaved|viewLinkCopied/);
+});
+
+test('v1.10.0 provides quick views, zoom reset, grid control and diagnostics', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const main = fs.readFileSync('src/main.js', 'utf8');
+  for (const id of ['quick-view-front','quick-view-side','quick-view-top','zoom-reset','grid-toggle','copy-diagnostics','reading-progress','back-to-top']) assert.match(html, new RegExp(`id="${id}"`));
+  for (const feature of ['copyDiagnostics','alignViewToAxis','updateScrollChrome']) assert.match(main, new RegExp(`function ${feature}|const ${feature}`));
 });

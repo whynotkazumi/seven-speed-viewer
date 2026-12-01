@@ -374,18 +374,31 @@ As preferências do site usam as mesmas chaves de armazenamento em todas as pág
 
 `src/site-preferences.js` é o controlador compartilhado. O visualizador mantém seus controles completos em Configurações; o changelog apresenta o mesmo conjunto essencial em um diálogo compacto. Alterações são persistidas em `localStorage`, propagadas às outras abas pelo evento `storage` e aplicadas sem recarregar. Para futuras páginas, incluir `src/styles.css`, `src/preferences-init.js` no `<head>` e `src/site-preferences.js` com `defer`; usar os mesmos atributos `data-site-pref-text` e `data-logo-light`/`data-logo-dark` quando aplicável. Não criar chaves paralelas para preferências globais.
 
-### Dez refinamentos discretos de uso
+### Refinamentos discretos de uso — v1.10.0
 
-1. Leitura do fator de zoom em tempo real ao lado dos controles `−` e `+`.
-2. Salvamento local de um ângulo favorito do carro.
-3. Restauração animada do ângulo favorito.
-4. Cópia de um link compartilhável com a perspectiva atual.
-5. Restauração de rotação e zoom a partir do parâmetro `?view=` do link.
-6. Indicador compacto de conexão online/offline no cabeçalho do visualizador.
-7. Resolução de captura da câmera exibida na prévia enquanto o tracking está ativo.
-8. Botões de zoom desabilitados nos limites e durante a ausência do modelo, com estado acessível.
-9. Persistência da última vista ao ocultar a aba e ao sair da página.
-10. Contraste mais claro entre superfícies do tema escuro, com estados distintos de foco, hover, seleção, status, toast, sliders e painel de inspeção.
+1. Vistas rápidas frontal, lateral e superior com easing da câmera.
+2. Retorno ao zoom padrão sem alterar a orientação atual.
+3. Alternância independente da grade de referência.
+4. Cópia de diagnóstico técnico local, sem telemetria ou dados pessoais.
+5. Indicador de conexão online/offline.
+6. Resolução da captura da câmera exibida na prévia enquanto o tracking está ativo.
+7. Botões de zoom desabilitados nos limites e durante a ausência do modelo.
+8. Persistência local da última vista ao ocultar a aba e ao sair da página.
+9. Indicador de progresso de leitura e atalho de retorno ao topo.
+10. Estados de foco consistentes e contorno visível para teclado/controle remoto.
+11. Alvos de toque ampliados em telas pequenas.
+12. Feedback tátil-visual discreto ao pressionar botões.
+13. Estado visual inequívoco para controles desabilitados.
+14. Destaque de seleção de texto coerente com a identidade vermelha.
+15. Scrollbar estável para reduzir deslocamentos de layout.
+16. Scroll padding para navegação por âncoras.
+17. Contenção de overscroll em diálogos e na página.
+18. Altura do visualizador adaptada à viewport dinâmica mobile e telas ultrawide.
+19. Transições sutis em painéis, status, toasts e configurações.
+20. Preferência de movimento reduzido respeitada por transições e navegação.
+21. Melhor separação de superfícies, métricas, campos e controles no tema escuro.
+
+Os três recursos removidos nesta revisão são ângulo favorito, restauração de ângulo salvo e compartilhamento/restauração de perspectiva por URL. A persistência da última vista permanece exclusivamente local.
 
 ## 14. Pipeline de qualidade, testes e release
 
@@ -626,3 +639,42 @@ A experiência apresenta a SEVEN SPEED BA e seu projeto de engenharia.
 Tecnologia de visualização 3D e interação gestual desenvolvidas por **Mauro Reis Filho · whynotkazumi**.
 
 **SEVEN SPEED BA — GO BEYOND THE SPEED!**
+
+
+## Refinamentos finais da versão 1.10.0
+
+A versão pública permanece **1.10.0**. Esta revisão interna não cria uma nova versão de produto. Para distribuir os arquivos alterados sem depender da limpeza manual do cache, o nome do cache do Service Worker foi atualizado para a revisão interna `r2`, e as referências estáticas do HTML usam o identificador `1.10.0-r2`.
+
+### Controles rápidos
+
+- Vistas frontal, lateral e superior com transição de câmera existente.
+- Retorno independente ao zoom padrão.
+- Alternância da grade do ambiente sem modificar o modelo GLB.
+- Cópia local de diagnóstico técnico com versão, conectividade, viewport, DPR, WebGL2 e perfil de desempenho. O diagnóstico não é enviado a nenhum servidor.
+- Indicador de progresso de leitura e botão de retorno ao topo.
+- Persistência da última vista permanece local; não há links de perspectiva nem parâmetros `?view=`.
+- Os comandos de ângulo favorito, restauração de ângulo salvo e compartilhamento/restauração de perspectiva por URL foram removidos.
+
+### Refinamentos de interface e acessibilidade
+
+1. Contorno de foco consistente em controles interativos.
+2. Alvos de toque ampliados em telas pequenas.
+3. Feedback de pressão nos botões.
+4. Estados desabilitados com contraste explícito.
+5. Destaque de seleção de texto alinhado à paleta.
+6. Scrollbar estável para evitar deslocamento lateral do layout.
+7. Scroll padding para navegação por âncoras.
+8. Contenção de overscroll em diálogos e página.
+9. Altura do visualizador adaptada à viewport dinâmica mobile.
+10. Transições suaves nos painéis e no status do modelo.
+11. Indicador de modelo carregado com halo sutil.
+12. Toasts com acento vermelho discreto.
+13. Scrollbar fina no painel de configurações.
+14. Respeito reforçado a `prefers-reduced-motion`.
+15. Ajustes específicos para touch e telas ultrawide.
+
+O tema escuro recebeu superfícies diferenciadas para painel, campos, controles, métricas, ícones e ferramentas de inspeção. A cor vermelha continua reservada para foco, ações e estados ativos.
+
+### Estado de validação
+
+Os testes Node nativos podem ser executados com `npm run test:node`. Os gates Vitest, Playwright/WebGL, axe-core, Lighthouse e a compressão Draco dependem da instalação das dependências de desenvolvimento. O pipeline está definido em `package.json` e `.github/workflows/quality.yml`; não se deve considerar esses gates aprovados até sua execução em ambiente com registry npm e Chromium disponíveis.

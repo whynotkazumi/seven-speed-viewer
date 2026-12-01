@@ -1,4 +1,4 @@
-const APP_CACHE = 'seven-speed-shell-v1.10.0';
+const APP_CACHE = 'seven-speed-shell-v1.10.0-r2';
 const CACHE_PREFIX = 'seven-speed-shell-';
 const MODEL_CACHE = 'seven-speed-models-v2';
 const CORE_FILES = [
